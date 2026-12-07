@@ -56,7 +56,7 @@ public class EmployeeSearchTest extends PimBaseTest {
 
         List<String> statuses = list.table().getColumnValues("Employment Status");
 
-        assertFalse(statuses.isEmpty(), "Shared demo data should contain employees with status " + STATUS);
+        assertFalse(statuses.isEmpty(), "Baseline data of the environment should contain employees with status " + STATUS);
         assertTrue(statuses.stream().allMatch(STATUS::equals), "Unexpected statuses in result: " + statuses);
     }
 }
