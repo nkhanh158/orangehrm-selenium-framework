@@ -64,6 +64,16 @@ public abstract class BaseTest {
     }
 
     /**
+     * Ends the Admin session so that the test can log in as another user. Cleanup then logs in as Admin again
+     * before it deletes test data, which the other user may not be allowed to do.
+     */
+    protected LoginPage switchUser() {
+        cleanupAfterTest(this::startNewAdminSession);
+        driver.get(ConfigReader.baseUrl() + LOGOUT_PATH);
+        return new LoginPage(driver);
+    }
+
+    /**
      * Registers an action that removes data created by the test. Actions run after the test, in reverse order,
      * even when the test fails. A failing cleanup is reported but never hides the test result.
      */
