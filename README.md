@@ -192,6 +192,14 @@ instead, so that the attempt appears as a failed retry and the final result can 
 can therefore run in parallel, but methods of the same class would share one driver, so the parallel suite uses
 `parallel="classes"`.
 
+### Downloads
+
+Every test gets its own download folder, `target/downloads/<random id>/`, so that tests running in parallel never
+see each other's files. The folder is removed after the test unless something was downloaded into it. The browser
+writes a download under a temporary name first (`.crdownload` in Chrome and Edge, `.part` in Firefox), so a download
+counts as finished when the file exists and no temporary file is left. Chrome and Edge are set to save PDF files
+instead of opening them in their viewer.
+
 ## Test Cases
 
 Manual test case specifications are documented in [docs/test-cases.md](docs/test-cases.md).
