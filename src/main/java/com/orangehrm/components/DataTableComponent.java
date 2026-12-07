@@ -106,6 +106,14 @@ public class DataTableComponent extends BasePage {
     }
 
     /**
+     * Clicks the pencil icon in the row that has a cell with exactly {@code cellText}.
+     */
+    public void clickEditInRow(String cellText) {
+        log.debug("Click edit in row {}", cellText);
+        click(actionButtonInRow(cellText, "bi-pencil-fill"));
+    }
+
+    /**
      * Ticks the checkbox of the row that has a cell with exactly {@code cellText}. The checkbox input is hidden,
      * so its styled span is clicked.
      */
