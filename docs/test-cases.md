@@ -404,3 +404,49 @@ changes. Deleting the employee afterwards also deletes its attachments.
 
 The format is checked only when the form is saved. The page is reloaded before each address, so that a message
 left from the previous address is not mistaken for the result.
+
+## 8. Leave
+
+Each test gives leave to an employee that it creates, so its leave never meets the leave of other users of a shared
+environment. Deleting the employee afterwards also deletes its leave and entitlements.
+
+Leave dates are chosen when the test runs, never written into the test:
+
+- They are working days after today: not Saturday or Sunday, and not a holiday listed in **Leave > Configure >
+  Holidays**. Leave on a day off counts as 0 days.
+- They lie in one leave period, which one entitlement covers. Near the end of the current period, they come from the
+  next one, the last that OrangeHRM offers.
+- Dates are typed and read in the date format of the application.
+
+Setup as Admin for every test: give the employee 5 days of CAN - Personal in **Leave > Entitlements > Add
+Entitlements** for the leave period of the dates. Saving asks to confirm the new value.
+
+### LEAVE-01 – Admin assigns leave
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **Leave > Assign Leave**; type the employee's last name and pick the employee from the suggestions | The employee is selected |
+| 2 | Select CAN - Personal, enter the next working day as From Date and To Date, enter a comment and click **Assign** | Toast "Successfully Saved" |
+| 3 | In **Leave List**, filter by that day, the status Scheduled and the employee | One row: the day, the employee, CAN - Personal, 1.00 day, "Scheduled (1.00)" and the comment |
+
+Assigned leave needs no approval.
+
+### LEAVE-02 – Employee applies, Admin approves
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Log in as the employee's ESS user, open **Leave > Apply**, select CAN - Personal and the next working day, enter a comment and click **Apply** | Toast "Successfully Saved" |
+| 2 | Log in as Admin; in **Leave List** filter by that day, the status Pending Approval and the employee | One row with "Pending Approval (1.00)" and the comment |
+| 3 | Click **Approve** in the row | Toast "Successfully Updated" |
+| 4 | Filter by the status Scheduled | The leave is listed as "Scheduled (1.00)" |
+
+### LEAVE-03 – Filter leave by date range
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Assign leave on the next two working days, D1 and D2 | Toast "Successfully Saved" for each |
+| 2 | In **Leave List**, filter from D1 to the day before D2, the status Scheduled and the employee | Only the leave on D1 |
+| 3 | Filter from D1 to D2 | Both leaves |
+
+Both ends of the range are included. The day before D2 may be a Sunday, which shows that the range compares dates,
+not working days.
