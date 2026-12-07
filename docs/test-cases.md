@@ -250,6 +250,26 @@ The file holds first and middle names only; last name and Employee Id are genera
 | --- | --- | --- |
 | 1 | Type a search term in the side menu search box | Only menu items containing the term (case-insensitive) are displayed |
 
+### UI-01 – Open a page from a submenu of the top menu
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **Admin** and click **Job** in the menu below the header | The submenu lists Job Titles, Pay Grades, Employment Status, Job Categories and Work Shifts |
+| 2 | Click **Job Titles** | The Job Titles page opens; the header shows "Admin / Job" |
+
+The project plan describes this as a hover. In OrangeHRM 5 the submenu opens on a click only; hovering over the tab
+does nothing.
+
+### UI-02 – Open a module with an icon of the collapsed side menu
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Click the arrow button at the top of the side menu | The menu collapses; only the item icons are shown |
+| 2 | Click the PIM icon | The employee list opens |
+
+The icons are SVG elements. They belong to the SVG namespace, so the XPath `//svg` does not find them, while
+`//*[local-name()='svg']` does. The collapse button and the icons in tables are font icons (`<i class="bi-...">`).
+
 ## 4. Admin – User Management
 
 Every test creates its own employee and users, and never changes the Admin user. Deleting the employee afterwards
@@ -348,3 +368,39 @@ only marks a deleted job title as deleted, but its name can be used again at onc
 | 1 | Edit a job title: a new title and description, **Save** | The table lists the new title with the new description |
 | 2 | Look for the old title | Not listed |
 | 3 | Separate run: delete a job title from its row and confirm | "Successfully Deleted"; the job title is no longer listed |
+
+## 6. Admin – Locations
+
+### LOC-01 – Add a location and filter by country
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **Admin > Organization > Locations**, click **Add** | Add Location form opens |
+| 2 | Enter a unique name and a city, select the country Viet Nam and **Save** | Locations table opens |
+| 3 | Filter by country Viet Nam | The new location is listed with its name, city and country; every listed location is in Viet Nam |
+| 4 | Filter by the new name and the country Canada | No records |
+
+The country list has about 240 entries. Viet Nam is near the end, so selecting it needs the list to scroll.
+
+## 7. My Info
+
+Each test creates an employee with an ESS user and logs in as that user, so that only the test's own employee
+changes. Deleting the employee afterwards also deletes its attachments.
+
+### INFO-01 – Attach a file and download it
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **My Info**; under Attachments click **Add**, select a text file, enter a comment and **Save** | The table lists the file name, the comment and the type text/plain |
+| 2 | Click the download icon of the file | The downloaded file has the same name, is not empty and is identical to the attached file |
+
+### INFO-02 – Work email in the wrong format
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **My Info > Contact Details**, enter a Work Email in the wrong format and **Save** | Work Email: "Expected format: admin@example.com"; nothing is saved |
+| 2 | Repeat for each address: `not-an-email`, `user@example`, `user@@example.com`, `a b@example.com`, `@example.com` | Same message each time |
+| 3 | Reload the page | Work Email is still empty |
+
+The format is checked only when the form is saved. The page is reloaded before each address, so that a message
+left from the previous address is not mistaken for the result.
