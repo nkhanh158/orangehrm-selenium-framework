@@ -249,3 +249,70 @@ The file holds first and middle names only; last name and Employee Id are genera
 | # | Step | Expected result |
 | --- | --- | --- |
 | 1 | Type a search term in the side menu search box | Only menu items containing the term (case-insensitive) are displayed |
+
+## 4. Admin – User Management
+
+Every test creates its own employee and users, and never changes the Admin user. Deleting the employee afterwards
+also deletes its users.
+
+### ADM-01 – Create an ESS user for a new employee
+
+| Field | Value |
+| --- | --- |
+| Group | smoke |
+| Precondition | Logged in as Admin; an employee without a user exists |
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **Admin > User Management** and click **Add** | Add User form opens |
+| 2 | Select role ESS, the employee and status Enabled; enter a unique username and a valid password twice; **Save** | Users table opens |
+| 3 | Search by the username | One row: username, ESS, employee name, Enabled |
+| 4 | Log out and log in with the new credentials | Dashboard opens; the header shows the employee's name |
+
+### ADM-02 – Validation of the Add User form
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Enter the username of an existing user | "Already exists" (checked by the server) |
+| 2 | Enter two different passwords | Confirm Password: "Passwords do not match" |
+| 3 | Click **Save** without role, employee and status | Each of them: "Required"; the form stays open |
+| 4 | Separate runs: enter a password that breaks one strength rule | The message names that rule |
+
+Steps 1–3 are checked together with a soft assertion, since each message is independent of the others.
+The password rules are configurable in OrangeHRM and differ between environments (a fresh installation: 8
+characters with upper- and lower-case letters, a number and a special character; the demo: 7 characters with a
+lower-case letter and a number). They are set per environment in `config/<env>.properties`, and step 4 runs once
+for each rule of the environment.
+
+### ADM-03 – Filter users by role and status
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Create an employee with two ESS users, one Enabled and one Disabled | Saved |
+| 2 | Filter by the employee, role ESS and status Disabled | Only the disabled user is listed |
+| 3 | Change the status filter to Enabled | Only the enabled user is listed |
+| 4 | Change the role filter to Admin | No records |
+
+Filtering by the test's own employee keeps users created by other people out of the result on the shared demo.
+
+### ADM-04 – A disabled user cannot log in
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Edit an Enabled ESS user, set status Disabled, **Save** | The table shows the user as Disabled |
+| 2 | Log out and log in as that user | Login page shows "Account disabled" |
+
+### ADM-05 – An ESS user has no access to Admin
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Log in as an ESS user | The side menu has My Info but no Admin |
+| 2 | Open the User Management URL directly | The page shows "Credential Required" instead of its content |
+
+### ADM-06 – Edit and delete a user
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Edit an ESS user: role Admin and a new username, **Save** | Searching the new username lists it with role Admin |
+| 2 | Search by the old username | No records |
+| 3 | Separate run: delete a user from its row and confirm | "Successfully Deleted"; the user is no longer listed; its employee still exists |
