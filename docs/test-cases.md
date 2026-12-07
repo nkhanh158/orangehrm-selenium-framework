@@ -92,11 +92,13 @@ In every case the user stays on the Login page.
 | --- | --- | --- |
 | 1 | Click **Forgot your password?** | Reset Password page opens |
 | 2 | Enter a username and click **Reset Password** | Confirmation page states that a reset link has been sent |
-| 3 | Click **Cancel** on the Reset Password page (separate run) | User returns to the Login page |
+| 3 | Open the link in the reset email | Page to set a new password opens for that username |
+| 4 | Click **Cancel** on the Reset Password page (separate run) | User returns to the Login page |
 
-> **Not automated: step 2.** On the public demo the reset request returns `504 Gateway Time-out` after
-> about 60 seconds, so the confirmation page cannot be verified there. It will be automated against the
-> local Docker environment.
+> **Steps 2 and 3 need a local environment.** On the public demo the reset request returns
+> `504 Gateway Time-out` after about 60 seconds, and its emails cannot be read. The local environments send email
+> to a mail catcher, which the test reads; on the demo the test is skipped. The test does not set a new password,
+> so the admin user can be used.
 
 ## 2. PIM – Employee Management
 
@@ -165,6 +167,9 @@ All messages are verified in one run (soft assertions); the employee is not save
 | 1 | Enter the Employee Id of a created employee and click **Search** | Exactly one record with that Id |
 | 2 | Reset, select an **Employment Status** and click **Search** | Every listed record has the selected status |
 
+Step 2 uses the existing data of the environment: employees with status "Full-Time Permanent", which the demo and
+the baseline data of the local environments both contain.
+
 ### PIM-08 – Edit Personal Details
 
 | # | Step | Expected result |
@@ -210,7 +215,8 @@ so an ascending check alone would pass even if sorting did nothing.
 | 2 | Visit every page and count the rows | Sum of rows equals the total record count |
 | 3 | Check the last page | There is no next page; the number of pages is the total divided by 50, rounded up |
 
-Skipped when the environment has 50 employees or fewer, since there is then no second page.
+Skipped when the environment has 50 employees or fewer, since there is then no second page. The local environments
+always have more: their baseline data contains 60 employees.
 On the shared demo, other users can add or delete employees while the pages are visited. The record count is
 therefore read before and after visiting the pages; when it differs, the pages are visited again (up to three times)
 and the test is skipped if the data never stays unchanged.

@@ -19,6 +19,7 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 - JDK 17+
 - Maven 3.9+
 - Google Chrome, Mozilla Firefox or Microsoft Edge
+- Docker with Docker Compose, only for the local environments
 
 ## Getting Started
 
@@ -27,6 +28,34 @@ git clone https://github.com/nkhanh158/orangehrm-selenium-framework.git
 cd orangehrm-selenium-framework
 mvn clean test
 ```
+
+## Environments
+
+| Environment | Application | Mail catcher | Data |
+| --- | --- | --- | --- |
+| `demo` (default) | https://opensource-demo.orangehrmlive.com | none | shared with everyone, reset at any time |
+| `dev` | http://localhost:8080 | http://localhost:8025 | your own |
+| `staging` | http://localhost:8081 | http://localhost:8026 | your own, separate from `dev` |
+
+The local environments run OrangeHRM 5.9.1, MariaDB and [Mailpit](https://mailpit.axllent.org/), which catches
+every email the application sends. One Compose file serves both; the env file gives each its own project name and
+ports, and so its own containers and volumes:
+
+```bash
+docker compose --env-file docker/dev.env -f docker/docker-compose-app.yml up -d --wait
+mvn clean test -Denv=dev
+
+docker compose --env-file docker/dev.env -f docker/docker-compose-app.yml down      # stop, keep the data
+docker compose --env-file docker/dev.env -f docker/docker-compose-app.yml down -v   # stop and start over next time
+```
+
+The first start installs OrangeHRM without the web installer (about 2 minutes) and adds the baseline data from
+`docker/orangehrm/seed.sql`: employment statuses and 60 employees, so that the employee list has a second page like
+the demo. Admin logs in with `Admin` / `Admin@Local1`. These credentials protect throwaway data on your machine
+only, so they are committed: every port is bound to `127.0.0.1`.
+
+Tests that need something only a local environment has, such as the password reset email, are skipped on the demo
+with the reason in the report.
 
 ## Running Tests
 
@@ -51,7 +80,7 @@ others).
 
 | Option | Values | Default | Example |
 | --- | --- | --- | --- |
-| `env` | `demo` | `demo` | `-Denv=demo` |
+| `env` | `demo`, `dev`, `staging` | `demo` | `-Denv=staging` |
 | `browser` | `chrome`, `firefox`, `edge` | `chrome` | `-Dbrowser=firefox` |
 | `headless` | `true`, `false` | `false` | `-Dheadless=true` |
 | `retryCount` | `0` or more | `1` | `-DretryCount=0` |
