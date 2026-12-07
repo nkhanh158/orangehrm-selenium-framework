@@ -31,17 +31,33 @@ public class DataTableComponent extends BasePage {
 
     private static final Pattern RECORD_COUNT = Pattern.compile("\\((\\d+)\\)");
     private static final String ROW = "//div[contains(@class,'oxd-table-card')]";
+    private static final By LABEL_ABOVE_TABLE = By.cssSelector(".orangehrm-horizontal-padding .oxd-text--span");
 
     private final By headers = By.cssSelector(".oxd-table-header .oxd-table-th");
     private final By rows = By.cssSelector(".oxd-table-body .oxd-table-card");
     // Shows "(n) Records Found", or "(n) Records Selected" while rows are checked.
-    private final By recordCount = By.cssSelector(".orangehrm-horizontal-padding .oxd-text--span");
+    private final By recordCount;
+    // Removed from the DOM when the table reloads.
+    private final By replacedOnReload;
     private final By deleteSelectedButton = By.xpath("//button[normalize-space()='Delete Selected']");
 
     private final PaginationComponent pagination;
 
     public DataTableComponent(WebDriver driver) {
+        this(driver, LABEL_ABOVE_TABLE, LABEL_ABOVE_TABLE);
+    }
+
+    /**
+     * Table laid out differently, e.g. the Leave List: its "(n) Records Found" label sits in the header and stays when
+     * the table reloads, while the table body is replaced.
+     *
+     * @param recordCount      the "(n) Records Found" label
+     * @param replacedOnReload an element that is removed from the DOM when the table reloads
+     */
+    public DataTableComponent(WebDriver driver, By recordCount, By replacedOnReload) {
         super(driver);
+        this.recordCount = recordCount;
+        this.replacedOnReload = replacedOnReload;
         this.pagination = new PaginationComponent(driver, this);
     }
 
@@ -51,7 +67,8 @@ public class DataTableComponent extends BasePage {
 
     /**
      * Runs an action that reloads the table (search, delete, sort) and waits until the new data is rendered.
-     * The current record label is removed from the DOM when the table reloads, so its staleness is the signal.
+     * The table removes an element from the DOM when it reloads, usually the record label, so its staleness is the
+     * signal.
      */
     public void reloadAfter(Runnable action) {
         reloadAfter(() -> {
@@ -65,9 +82,10 @@ public class DataTableComponent extends BasePage {
      * that has to be read before it disappears.
      */
     public <T> T reloadAfter(Supplier<T> action) {
-        WebElement oldLabel = waitForVisible(recordCount);
+        waitForVisible(recordCount);
+        WebElement old = wait.until(ExpectedConditions.presenceOfElementLocated(replacedOnReload));
         T result = action.get();
-        wait.until(ExpectedConditions.stalenessOf(oldLabel));
+        wait.until(ExpectedConditions.stalenessOf(old));
         waitForSpinnerToDisappear();
         waitForVisible(recordCount);
         return result;
@@ -111,6 +129,14 @@ public class DataTableComponent extends BasePage {
     public void clickEditInRow(String cellText) {
         log.debug("Click edit in row {}", cellText);
         click(actionButtonInRow(cellText, "bi-pencil-fill"));
+    }
+
+    /**
+     * Clicks the button with the given label, e.g. "Approve", in the row that has a cell with exactly {@code cellText}.
+     */
+    public void clickButtonInRow(String cellText, String label) {
+        log.debug("Click {} in row {}", label, cellText);
+        click(By.xpath(row(cellText) + "//button[normalize-space()=" + XPathUtils.literal(label) + "]"));
     }
 
     /**

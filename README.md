@@ -51,7 +51,8 @@ docker compose --env-file docker/dev.env -f docker/docker-compose-app.yml down -
 
 The first start installs OrangeHRM without the web installer (about 2 minutes) and adds the baseline data from
 `docker/orangehrm/seed.sql`: employment statuses and 60 employees, so that the employee list has a second page like
-the demo. Admin logs in with `Admin` / `Admin@Local1`. These credentials protect throwaway data on your machine
+the demo, and what the Leave module needs, as on the demo: a leave period from 1 January, leave types and holidays.
+An environment started before the leave data was added needs `down -v` once to get it. Admin logs in with `Admin` / `Admin@Local1`. These credentials protect throwaway data on your machine
 only, so they are committed: every port is bound to `127.0.0.1`.
 
 Tests that need something only a local environment has, such as the password reset email, are skipped on the demo
