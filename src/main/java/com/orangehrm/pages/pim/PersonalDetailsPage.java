@@ -1,6 +1,7 @@
 package com.orangehrm.pages.pim;
 
 import com.orangehrm.base.AuthenticatedPage;
+import com.orangehrm.components.AttachmentsComponent;
 import com.orangehrm.components.DatePickerComponent;
 import com.orangehrm.components.DropdownComponent;
 import com.orangehrm.models.Employee;
@@ -40,12 +41,14 @@ public class PersonalDetailsPage extends AuthenticatedPage {
     private final DropdownComponent nationality;
     private final DropdownComponent maritalStatus;
     private final DatePickerComponent dateOfBirth;
+    private final AttachmentsComponent attachments;
 
     public PersonalDetailsPage(WebDriver driver) {
         super(driver);
         this.nationality = new DropdownComponent(driver, "Nationality");
         this.maritalStatus = new DropdownComponent(driver, "Marital Status");
         this.dateOfBirth = new DatePickerComponent(driver, "Date of Birth");
+        this.attachments = new AttachmentsComponent(driver);
     }
 
     /**
@@ -60,6 +63,19 @@ public class PersonalDetailsPage extends AuthenticatedPage {
             throw new IllegalStateException("Cannot compare profile pictures: " + same);
         }
         return result;
+    }
+
+    public AttachmentsComponent attachments() {
+        return attachments;
+    }
+
+    /**
+     * Opens the Contact Details tab of the same employee.
+     */
+    @Step("Open Contact Details")
+    public ContactDetailsPage openContactDetails() {
+        click(By.xpath("//a[" + XPathUtils.hasClass("orangehrm-tabs-item") + "][normalize-space()='Contact Details']"));
+        return new ContactDetailsPage(driver).waitUntilLoaded();
     }
 
     public boolean isLoaded() {

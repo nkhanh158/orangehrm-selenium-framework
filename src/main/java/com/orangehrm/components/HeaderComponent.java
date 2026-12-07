@@ -7,6 +7,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
+import java.util.List;
+
 /**
  * Top bar shared by every page after login.
  */
@@ -14,12 +16,21 @@ public class HeaderComponent extends BasePage {
 
     private static final String LOGIN_URL_FRAGMENT = "/auth/login";
 
+    private final By breadcrumb = By.cssSelector(".oxd-topbar-header-breadcrumb h6");
     private final By userDropdown = By.cssSelector(".oxd-userdropdown-tab");
     private final By userName = By.cssSelector(".oxd-userdropdown-name");
     private final By logoutLink = By.xpath("//ul[contains(@class,'oxd-dropdown-menu')]//a[normalize-space()='Logout']");
 
     public HeaderComponent(WebDriver driver) {
         super(driver);
+    }
+
+    /**
+     * Module and, on some pages, the menu section of the page, e.g. ["Admin", "Job"] on Job Titles.
+     */
+    public List<String> getBreadcrumb() {
+        waitForVisible(breadcrumb);
+        return getTexts(breadcrumb);
     }
 
     /**

@@ -110,14 +110,13 @@ public class UserFormPage extends AuthenticatedPage {
     /**
      * Saves and waits for the return to the users table, which happens only when the user was stored.
      *
-     * @throws IllegalStateException if the form stays open, e.g. because of a validation message
+     * @throws IllegalStateException if the form shows a validation message instead
+     * @throws org.openqa.selenium.TimeoutException if saving does not finish within the timeout
      */
     @Step("Save user")
     public SystemUsersPage save() {
         click(saveButton);
-        if (!waitForUrlContains(LIST_URL_FRAGMENT)) {
-            throw new IllegalStateException("User was not saved; the form is still open at " + driver.getCurrentUrl());
-        }
+        waitUntilSaved(LIST_URL_FRAGMENT, "User");
         return new SystemUsersPage(driver);
     }
 

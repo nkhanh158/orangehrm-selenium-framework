@@ -2,6 +2,7 @@ package com.orangehrm.data;
 
 import com.orangehrm.models.Employee;
 import com.orangehrm.models.JobTitle;
+import com.orangehrm.models.Location;
 import com.orangehrm.models.LoginDetails;
 import com.orangehrm.models.SystemUser;
 import com.orangehrm.models.UserRole;
@@ -82,6 +83,15 @@ public final class TestDataFactory {
         Faker faker = FAKER.get();
         return new JobTitle(faker.job().position() + " " + uniqueSuffix(), faker.job().keySkills(),
                 TestFiles.path(JOB_SPECIFICATION), faker.lorem().sentence());
+    }
+
+    /**
+     * Location in the given country whose name is a unique marker.
+     *
+     * @param country country name as listed in OrangeHRM, e.g. "Viet Nam"
+     */
+    public static Location randomLocation(String country) {
+        return new Location("Office " + uniqueSuffix(), FAKER.get().address().city(), country);
     }
 
     /**
