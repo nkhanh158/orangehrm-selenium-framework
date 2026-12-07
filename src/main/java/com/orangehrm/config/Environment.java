@@ -4,7 +4,9 @@ import java.util.Arrays;
 import java.util.Locale;
 
 public enum Environment {
-    DEMO;
+    DEMO,
+    DEV,
+    STAGING;
 
     public String configFile() {
         return FrameworkConstants.CONFIG_DIR + name().toLowerCase(Locale.ROOT) + ".properties";

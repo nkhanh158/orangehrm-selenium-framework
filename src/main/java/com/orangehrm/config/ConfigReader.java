@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Properties;
 
 /**
@@ -54,6 +55,13 @@ public final class ConfigReader {
             throw new IllegalStateException("Config 'retryCount' must not be negative but was " + value + ".");
         }
         return value;
+    }
+
+    /**
+     * The mail catcher that receives the application's emails. Only local environments have one.
+     */
+    public static Optional<String> mailpitUrl() {
+        return Optional.ofNullable(resolve("mailpitUrl"));
     }
 
     public static String adminUsername() {
