@@ -24,7 +24,7 @@ public class DatePickerComponent extends BasePage {
     }
 
     public void set(LocalDate date) {
-        String text = format().format(date);
+        String text = dateFormat().format(date);
         log.debug("Set date {} as '{}'", date, text);
         type(input, text);
     }
@@ -34,14 +34,15 @@ public class DatePickerComponent extends BasePage {
      */
     public LocalDate get() {
         String value = getValue(input);
-        return value.isEmpty() ? null : LocalDate.parse(value, format());
+        return value.isEmpty() ? null : LocalDate.parse(value, dateFormat());
     }
 
     /**
-     * Converts the placeholder to a Java pattern. In the placeholder {@code mm} means month, which is
-     * {@code MM} in Java ({@code mm} would be minutes).
+     * Date format of the application, which also applies to dates shown as text, e.g. in tables. Converted from the
+     * placeholder to a Java pattern: in the placeholder {@code mm} means month, which is {@code MM} in Java
+     * ({@code mm} would be minutes).
      */
-    private DateTimeFormatter format() {
+    public DateTimeFormatter dateFormat() {
         return DateTimeFormatter.ofPattern(getAttribute(input, "placeholder").replace("mm", "MM"));
     }
 }
