@@ -316,3 +316,35 @@ Filtering by the test's own employee keeps users created by other people out of 
 | 1 | Edit an ESS user: role Admin and a new username, **Save** | Searching the new username lists it with role Admin |
 | 2 | Search by the old username | No records |
 | 3 | Separate run: delete a user from its row and confirm | "Successfully Deleted"; the user is no longer listed; its employee still exists |
+
+## 5. Admin – Job Titles
+
+The Job Titles table has no filters and lists the job titles of everyone using the environment. Each test creates
+job titles whose names end with a unique marker, looks only for those rows and deletes them afterwards. OrangeHRM
+only marks a deleted job title as deleted, but its name can be used again at once.
+
+### JOB-01 – Add a job title with a PDF job specification
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open **Admin > Job > Job Titles** and click **Add** | Add Job Title form opens |
+| 2 | Enter a unique title, a description, a note, attach a small PDF file and **Save** | Job Titles table opens |
+| 3 | Find the row of the title | It shows the title and the description |
+| 4 | Edit the job title | The note and the file name of the PDF are shown |
+| 5 | Click the file name to download it | The downloaded file is identical to the uploaded one, byte for byte |
+
+### JOB-02 – A job title name cannot be used twice
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Create a job title | Saved |
+| 2 | Add a job title with the same name and click **Save** | Job Title: "Already exists" (checked by the server); the form stays open |
+| 3 | Separate run: the same name in upper case | Same result: the check ignores case |
+
+### JOB-03 – Edit and delete a job title
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Edit a job title: a new title and description, **Save** | The table lists the new title with the new description |
+| 2 | Look for the old title | Not listed |
+| 3 | Separate run: delete a job title from its row and confirm | "Successfully Deleted"; the job title is no longer listed |
