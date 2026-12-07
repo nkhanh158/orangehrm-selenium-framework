@@ -1,6 +1,7 @@
 package com.orangehrm.data;
 
 import com.orangehrm.models.Employee;
+import com.orangehrm.models.JobTitle;
 import com.orangehrm.models.LoginDetails;
 import com.orangehrm.models.SystemUser;
 import com.orangehrm.models.UserRole;
@@ -20,6 +21,7 @@ public final class TestDataFactory {
 
     public static final String AUTO_PREFIX = "Auto";
 
+    private static final String JOB_SPECIFICATION = "testdata/job-specification.pdf";
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
     private static final int EMPLOYEE_ID_LENGTH = 10;
 
@@ -71,6 +73,15 @@ public final class TestDataFactory {
      */
     public static SystemUser randomSystemUser(Employee employee, UserRole role, UserStatus status) {
         return new SystemUser(role, employee, status, randomLoginDetails());
+    }
+
+    /**
+     * Job title that ends with a unique marker, with a description, a note and a PDF job specification.
+     */
+    public static JobTitle randomJobTitle() {
+        Faker faker = FAKER.get();
+        return new JobTitle(faker.job().position() + " " + uniqueSuffix(), faker.job().keySkills(),
+                TestFiles.path(JOB_SPECIFICATION), faker.lorem().sentence());
     }
 
     /**
