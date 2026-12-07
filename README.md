@@ -57,6 +57,10 @@ only, so they are committed: every port is bound to `127.0.0.1`.
 Tests that need something only a local environment has, such as the password reset email, are skipped on the demo
 with the reason in the report.
 
+`src/test/resources/config/<env>.properties` also describes how the application of that environment is configured
+where tests depend on it, such as the password policy (`passwordMinLength`, `passwordRequiredCharacters`), which an
+OrangeHRM administrator can change and which differs between the demo and a fresh installation.
+
 ## Running Tests
 
 ### Test suites
@@ -64,7 +68,7 @@ with the reason in the report.
 | Profile | Suite file | Content |
 | --- | --- | --- |
 | `regression` (default) | `testng-regression.xml` | Every test, one at a time |
-| `smoke` | `testng-smoke.xml` | Framework self-tests and the `smoke` group: the main user journeys, under 3 minutes |
+| `smoke` | `testng-smoke.xml` | Framework self-tests and the `smoke` group: the main user journeys, about 3½ minutes on the demo |
 | `parallel` | `testng-parallel.xml` | Every test, three test classes at a time; the `serial` group runs afterwards on its own |
 
 ```bash

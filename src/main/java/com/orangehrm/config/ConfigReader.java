@@ -1,6 +1,7 @@
 package com.orangehrm.config;
 
 import com.orangehrm.driver.BrowserType;
+import com.orangehrm.models.PasswordPolicy;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,6 +63,13 @@ public final class ConfigReader {
      */
     public static Optional<String> mailpitUrl() {
         return Optional.ofNullable(resolve("mailpitUrl"));
+    }
+
+    /**
+     * Password strength rules configured in the application of this environment.
+     */
+    public static PasswordPolicy passwordPolicy() {
+        return PasswordPolicy.of(getInt("passwordMinLength"), get("passwordRequiredCharacters"));
     }
 
     public static String adminUsername() {

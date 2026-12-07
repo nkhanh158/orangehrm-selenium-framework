@@ -2,6 +2,9 @@ package com.orangehrm.data;
 
 import com.orangehrm.models.Employee;
 import com.orangehrm.models.LoginDetails;
+import com.orangehrm.models.SystemUser;
+import com.orangehrm.models.UserRole;
+import com.orangehrm.models.UserStatus;
 import net.datafaker.Faker;
 
 import java.time.LocalDateTime;
@@ -61,6 +64,13 @@ public final class TestDataFactory {
         String username = uniqueSuffix().toLowerCase(Locale.ROOT);
         String password = "Auto#" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000) + "x";
         return new LoginDetails(username, password);
+    }
+
+    /**
+     * System user with a unique username for the given employee.
+     */
+    public static SystemUser randomSystemUser(Employee employee, UserRole role, UserStatus status) {
+        return new SystemUser(role, employee, status, randomLoginDetails());
     }
 
     /**
