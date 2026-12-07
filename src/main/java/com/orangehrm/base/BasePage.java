@@ -111,6 +111,42 @@ public abstract class BasePage {
         return By.xpath(fieldGroup(label) + "//input");
     }
 
+    /**
+     * Validation message of the form field with the given label.
+     */
+    protected static By errorByLabel(String label) {
+        return By.xpath(fieldGroup(label) + "//span[contains(@class,'oxd-input-field-error-message')]");
+    }
+
+    /**
+     * Waits until the field shows {@code expected}, then returns the message shown, so that an assertion reports
+     * a wrong message as it is. Needed for a message from the server, such as "Already exists": while the server
+     * is being asked, the field shows no message or the message of an earlier keystroke.
+     */
+    protected String awaitFieldError(String label, String expected) {
+        By error = errorByLabel(label);
+        try {
+            wait.until(driver -> expected.equals(currentText(error)));
+        } catch (TimeoutException e) {
+            log.debug("'{}' did not show '{}'", label, expected);
+        }
+        return currentText(error);
+    }
+
+    /**
+     * Text of the first matching element right now, or an empty string if there is none. Does not wait.
+     */
+    private String currentText(By locator) {
+        try {
+            return driver.findElements(locator).stream()
+                    .findFirst()
+                    .map(element -> element.getText().trim())
+                    .orElse("");
+        } catch (StaleElementReferenceException e) {
+            return "";
+        }
+    }
+
     protected boolean isDisplayed(By locator) {
         try {
             waitForVisible(locator);

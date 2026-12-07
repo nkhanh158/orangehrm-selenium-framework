@@ -9,7 +9,6 @@ import com.orangehrm.models.UserStatus;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 
 /**
@@ -39,7 +38,7 @@ public class UserFormPage extends AuthenticatedPage {
         }
 
         private By error() {
-            return By.xpath(fieldGroup(label) + "//span[contains(@class,'oxd-input-field-error-message')]");
+            return errorByLabel(label);
         }
     }
 
@@ -139,25 +138,12 @@ public class UserFormPage extends AuthenticatedPage {
     }
 
     /**
-     * Waits until the field shows {@code expected}, then returns the message shown, so that an assertion reports
-     * a wrong message as it is. Needed for a message from the server, such as "Already exists" for a username:
-     * while the server is being asked, the field keeps the message of an earlier keystroke, e.g.
-     * "Should be at least 5 characters".
+     * Waits until the field shows {@code expected} and returns the message shown. Needed for a message from the
+     * server, such as "Already exists" for a username: while the server is being asked, the field keeps the message
+     * of an earlier keystroke, e.g. "Should be at least 5 characters".
      */
     public String awaitError(Field field, String expected) {
-        try {
-            wait.until(driver -> expected.equals(currentError(field)));
-        } catch (TimeoutException e) {
-            log.debug("'{}' did not show '{}'", field.label, expected);
-        }
-        return currentError(field);
-    }
-
-    private String currentError(Field field) {
-        return driver.findElements(field.error()).stream()
-                .findFirst()
-                .map(element -> element.getText().trim())
-                .orElse("");
+        return awaitFieldError(field.label, expected);
     }
 
     public boolean isOpen() {
