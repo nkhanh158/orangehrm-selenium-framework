@@ -131,6 +131,10 @@ fails the same way every time. Retries are not hidden. The log shows `RETRY` wit
 every run, and the report keeps each failed attempt under the test's Retries tab and marks a test that passed only
 when run again as flaky. Use `-DretryCount=0` while debugging a test locally.
 
+A form that is saved and does not return to its list fails with a `TimeoutException` when the page simply did not
+change in time, so it is retried, and with an `IllegalStateException` naming the validation messages when the form
+still shows any, since repeating the same data would fail the same way.
+
 ### Logs
 
 Each test logs its start, its main steps and its outcome to the console and to `logs/automation.log`, which rolls

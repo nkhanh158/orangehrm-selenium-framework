@@ -73,15 +73,13 @@ public class JobTitleFormPage extends AuthenticatedPage {
     /**
      * Saves and waits for the return to the Job Titles table, which happens only when the job title was stored.
      *
-     * @throws IllegalStateException if the form stays open, e.g. because of a validation message
+     * @throws IllegalStateException if the form shows a validation message instead
+     * @throws org.openqa.selenium.TimeoutException if saving does not finish within the timeout
      */
     @Step("Save job title")
     public JobTitlesPage save() {
         click(saveButton);
-        if (!waitForUrlContains(LIST_URL_FRAGMENT)) {
-            throw new IllegalStateException(
-                    "Job title was not saved; the form is still open at " + driver.getCurrentUrl());
-        }
+        waitUntilSaved(LIST_URL_FRAGMENT, "Job title");
         return new JobTitlesPage(driver);
     }
 

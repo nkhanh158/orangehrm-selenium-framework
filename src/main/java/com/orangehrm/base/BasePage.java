@@ -25,6 +25,7 @@ import java.util.List;
 public abstract class BasePage {
 
     private static final By LOADERS = By.cssSelector(".oxd-loading-spinner, .oxd-form-loader");
+    private static final By VALIDATION_ERRORS = By.cssSelector(".oxd-input-field-error-message");
 
     // Named after the concrete page or component, e.g. "LoginPage".
     protected final Logger log = LogManager.getLogger(getClass());
@@ -170,6 +171,33 @@ public abstract class BasePage {
         } catch (TimeoutException e) {
             return false;
         }
+    }
+
+    /**
+     * Waits until saving a form has led to the page with {@code urlFragment}, which happens only when the record was
+     * stored. A validation message seen while waiting proves nothing: a form keeps the message of an earlier keystroke
+     * while the server checks the value, e.g. whether a username is taken. So the reason is decided at the timeout.
+     *
+     * @param record what is saved, for the error message, e.g. "Location"
+     * @throws IllegalStateException if the form still shows a validation message at the timeout, e.g. because of wrong
+     *                               test data
+     * @throws TimeoutException      if saving did not finish within the timeout without a validation message, e.g.
+     *                               because the server is slow. That counts as a failure of the environment, so the
+     *                               test is retried.
+     */
+    protected void waitUntilSaved(String urlFragment, String record) {
+        if (waitForUrlContains(urlFragment)) {
+            return;
+        }
+        List<String> errors = driver.findElements(VALIDATION_ERRORS).stream()
+                .filter(WebElement::isDisplayed)
+                .map(element -> element.getText().trim())
+                .toList();
+        if (!errors.isEmpty()) {
+            throw new IllegalStateException(record + " was not saved: " + errors);
+        }
+        throw new TimeoutException(record + " was not saved within " + ConfigReader.timeoutSeconds()
+                + " s; the browser is still at " + driver.getCurrentUrl());
     }
 
     protected void waitForSpinnerToDisappear() {

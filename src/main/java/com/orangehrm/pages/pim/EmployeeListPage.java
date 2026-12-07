@@ -38,6 +38,13 @@ public class EmployeeListPage extends AuthenticatedPage {
         return new EmployeeListPage(driver);
     }
 
+    /**
+     * True once the browser is on the employee list and its filters are shown.
+     */
+    public boolean isLoaded() {
+        return waitForUrlContains(PATH) && isDisplayed(employeeIdInput);
+    }
+
     public DataTableComponent table() {
         return table;
     }

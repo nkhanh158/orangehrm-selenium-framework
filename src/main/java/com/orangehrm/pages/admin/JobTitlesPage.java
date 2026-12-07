@@ -20,6 +20,8 @@ public class JobTitlesPage extends AuthenticatedPage {
     private static final String PATH = "/web/index.php/admin/viewJobTitleList";
 
     private final By addButton = By.xpath("//button[normalize-space()='Add']");
+    // text()[...] matches the header's own text; the hidden sort menu inside it adds "AscendingDescending".
+    private final By titleColumnHeader = By.xpath("//div[@role='columnheader'][text()[normalize-space()='Job Titles']]");
 
     private final DataTableComponent table;
 
@@ -35,6 +37,13 @@ public class JobTitlesPage extends AuthenticatedPage {
     public static JobTitlesPage open(WebDriver driver) {
         driver.get(ConfigReader.baseUrl() + PATH);
         return new JobTitlesPage(driver);
+    }
+
+    /**
+     * True once the browser is on the Job Titles page and its table is shown.
+     */
+    public boolean isLoaded() {
+        return waitForUrlContains(PATH) && isDisplayed(titleColumnHeader);
     }
 
     public DataTableComponent table() {
