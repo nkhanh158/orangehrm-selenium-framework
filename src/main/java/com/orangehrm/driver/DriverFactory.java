@@ -13,9 +13,6 @@ import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,9 +27,11 @@ public final class DriverFactory {
     private DriverFactory() {
     }
 
-    public static WebDriver createDriver(BrowserType browser, boolean headless) {
+    /**
+     * Starts a browser that saves downloads to {@code downloadDir} without asking, PDF files included.
+     */
+    public static WebDriver createDriver(BrowserType browser, boolean headless, Path downloadDir) {
         LOG.info("Start {}{}", browser, headless ? " (headless)" : "");
-        Path downloadDir = createDownloadDir();
         WebDriver driver = switch (browser) {
             case CHROME -> new ChromeDriver(chromiumOptions(new ChromeOptions(), headless, downloadDir));
             case EDGE -> new EdgeDriver(chromiumOptions(new EdgeOptions(), headless, downloadDir));
@@ -53,6 +52,8 @@ public final class DriverFactory {
         Map<String, Object> prefs = new HashMap<>();
         prefs.put("download.default_directory", downloadDir.toString());
         prefs.put("download.prompt_for_download", false);
+        // Saves PDF files instead of showing them in the built-in viewer.
+        prefs.put("plugins.always_open_pdf_externally", true);
         prefs.put("credentials_enable_service", false);
         prefs.put("profile.password_manager_enabled", false);
         // Prevents the "password found in a data breach" dialog for the public demo credentials.
@@ -74,13 +75,5 @@ public final class DriverFactory {
         options.addPreference("pdfjs.disabled", true);
         options.addPreference("signon.rememberSignons", false);
         return options;
-    }
-
-    private static Path createDownloadDir() {
-        try {
-            return Files.createDirectories(FrameworkConstants.DOWNLOAD_DIR);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot create download directory " + FrameworkConstants.DOWNLOAD_DIR, e);
-        }
     }
 }

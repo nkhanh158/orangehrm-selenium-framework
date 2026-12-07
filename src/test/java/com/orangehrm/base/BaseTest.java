@@ -1,6 +1,7 @@
 package com.orangehrm.base;
 
 import com.orangehrm.config.ConfigReader;
+import com.orangehrm.driver.DownloadDirectory;
 import com.orangehrm.driver.DriverFactory;
 import com.orangehrm.listeners.AllureResultsListener;
 import com.orangehrm.listeners.TestListener;
@@ -23,13 +24,15 @@ public abstract class BaseTest {
     private static final String LOGOUT_PATH = "/web/index.php/auth/logout";
 
     protected WebDriver driver;
+    protected DownloadDirectory downloads;
 
     private final Deque<Runnable> cleanupActions = new ArrayDeque<>();
 
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
         cleanupActions.clear();
-        driver = DriverFactory.createDriver(ConfigReader.browser(), ConfigReader.headless());
+        downloads = DownloadDirectory.createUnique();
+        driver = DriverFactory.createDriver(ConfigReader.browser(), ConfigReader.headless(), downloads.path());
         driver.get(ConfigReader.baseUrl());
     }
 
@@ -39,6 +42,10 @@ public abstract class BaseTest {
         if (driver != null) {
             driver.quit();
             driver = null;
+        }
+        if (downloads != null) {
+            downloads.deleteIfEmpty();
+            downloads = null;
         }
     }
 
