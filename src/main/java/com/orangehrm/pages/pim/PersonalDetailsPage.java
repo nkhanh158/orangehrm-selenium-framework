@@ -4,6 +4,7 @@ import com.orangehrm.base.AuthenticatedPage;
 import com.orangehrm.components.AttachmentsComponent;
 import com.orangehrm.components.DatePickerComponent;
 import com.orangehrm.components.DropdownComponent;
+import com.orangehrm.config.ConfigReader;
 import com.orangehrm.models.Employee;
 import com.orangehrm.models.Gender;
 import com.orangehrm.models.PersonalDetails;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 public class PersonalDetailsPage extends AuthenticatedPage {
 
     private static final String URL_FRAGMENT = "/pim/viewPersonalDetails";
+    private static final String PATH = "/web/index.php/pim/viewPersonalDetails/empNumber/";
     private static final String DEFAULT_PICTURE_PATH = "/web/images/default-photo.png";
     private static final String SAME_IMAGE_SCRIPT = """
             const done = arguments[arguments.length - 1];
@@ -49,6 +51,17 @@ public class PersonalDetailsPage extends AuthenticatedPage {
         this.maritalStatus = new DropdownComponent(driver, "Marital Status");
         this.dateOfBirth = new DatePickerComponent(driver, "Date of Birth");
         this.attachments = new AttachmentsComponent(driver);
+    }
+
+    /**
+     * Opens the Personal Details of an employee by URL, e.g. of one created through the API.
+     *
+     * @param empNumber the number the application gave the employee, not the Employee Id
+     */
+    @Step("Open Personal Details of employee {empNumber}")
+    public static PersonalDetailsPage open(WebDriver driver, int empNumber) {
+        driver.get(ConfigReader.baseUrl() + PATH + empNumber);
+        return new PersonalDetailsPage(driver);
     }
 
     /**

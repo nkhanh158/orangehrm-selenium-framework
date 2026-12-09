@@ -1,5 +1,6 @@
 package com.orangehrm.failures;
 
+import com.orangehrm.api.ApiException;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import org.openqa.selenium.NoSuchElementException;
@@ -55,6 +56,10 @@ public class FailureClassifierTest {
                 {new Failure("Connection refused as cause",
                         new WebDriverException("Could not start a new session", new ConnectException("refused")),
                         FailureType.BROWSER_OR_NETWORK)},
+                {new Failure("API server error", new ApiException(503, "Service Unavailable"),
+                        FailureType.SERVER_ERROR)},
+                {new Failure("API rejected test data", new ApiException(422, "Invalid Parameter"),
+                        FailureType.TEST_DEFECT)},
         };
     }
 

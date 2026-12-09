@@ -3,7 +3,6 @@ package com.orangehrm.tests.pim;
 import com.orangehrm.base.BaseTest;
 import com.orangehrm.data.TestDataFactory;
 import com.orangehrm.data.TestFiles;
-import com.orangehrm.flows.EmployeeFlow;
 import com.orangehrm.models.Employee;
 import com.orangehrm.models.LoginDetails;
 import com.orangehrm.pages.DashboardPage;
@@ -33,7 +32,7 @@ public class AddEmployeeTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void shouldCreateEmployeeWithRequiredFieldsOnly() {
         Employee employee = TestDataFactory.randomEmployee();
-        cleanupAfterTest(() -> new EmployeeFlow(driver).deleteEmployeeIfExists(employee.employeeId()));
+        deleteEmployeeAfterTest(employee.employeeId());
 
         PersonalDetailsPage details = loginAsAdmin()
                 .sidebar().goToPim()
@@ -48,7 +47,7 @@ public class AddEmployeeTest extends BaseTest {
     @Test(groups = "regression", description = "PIM-02: Add employee with a profile picture")
     public void shouldSaveUploadedProfilePicture() {
         Employee employee = TestDataFactory.randomEmployee();
-        cleanupAfterTest(() -> new EmployeeFlow(driver).deleteEmployeeIfExists(employee.employeeId()));
+        deleteEmployeeAfterTest(employee.employeeId());
 
         AddEmployeePage form = openAddEmployeeForm()
                 .enterEmployee(employee)
@@ -65,11 +64,8 @@ public class AddEmployeeTest extends BaseTest {
     public void shouldLetNewEmployeeLogInWithCreatedCredentials() {
         Employee employee = TestDataFactory.randomEmployee();
         LoginDetails login = TestDataFactory.randomLoginDetails();
-        // Deleting the employee also deletes its user. The test ends logged in as that user, who cannot delete.
-        cleanupAfterTest(() -> {
-            startNewAdminSession();
-            new EmployeeFlow(driver).deleteEmployeeIfExists(employee.employeeId());
-        });
+        // Deleting the employee also deletes its user.
+        deleteEmployeeAfterTest(employee.employeeId());
 
         openAddEmployeeForm()
                 .enterEmployee(employee)
@@ -104,13 +100,9 @@ public class AddEmployeeTest extends BaseTest {
     public void shouldRejectDuplicateEmployeeId() {
         Employee existing = TestDataFactory.randomEmployee();
         Employee duplicate = TestDataFactory.randomEmployee(existing.lastName()).withEmployeeId(existing.employeeId());
-        EmployeeFlow flow = new EmployeeFlow(driver);
-        cleanupAfterTest(() -> flow.deleteEmployeeIfExists(existing.employeeId()));
+        createEmployee(existing);
 
-        loginAsAdmin();
-        flow.createEmployee(existing);
-
-        AddEmployeePage form = EmployeeListPage.open(driver).clickAdd()
+        AddEmployeePage form = loginAsAdmin().sidebar().goToPim().clickAdd()
                 .enterEmployee(duplicate)
                 .saveExpectingErrors();
 

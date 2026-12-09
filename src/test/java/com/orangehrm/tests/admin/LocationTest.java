@@ -1,7 +1,6 @@
 package com.orangehrm.tests.admin;
 
 import com.orangehrm.data.TestDataFactory;
-import com.orangehrm.flows.LocationFlow;
 import com.orangehrm.models.Location;
 import com.orangehrm.models.LocationRow;
 import com.orangehrm.pages.admin.LocationsPage;
@@ -30,7 +29,7 @@ public class LocationTest extends AdminBaseTest {
     public void shouldListLocationUnderItsCountryOnly() {
         Location location = TestDataFactory.randomLocation(COUNTRY);
         loginAsAdmin();
-        cleanupAfterTest(() -> new LocationFlow(driver).deleteLocationIfExists(location.name()));
+        deleteLocationAfterTest(location.name());
 
         LocationsPage locations = LocationsPage.open(driver)
                 .clickAdd()
