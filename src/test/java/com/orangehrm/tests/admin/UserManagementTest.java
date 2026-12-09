@@ -39,7 +39,7 @@ public class UserManagementTest extends AdminBaseTest {
         createEmployeesAsAdmin(employee);
         SystemUser user = TestDataFactory.randomSystemUser(employee, UserRole.ESS, UserStatus.ENABLED);
 
-        SystemUsersPage users = SystemUsersPage.open(driver)
+        SystemUsersPage users = SystemUsersPage.open(driver())
                 .clickAdd()
                 .enterUser(user)
                 .save()
@@ -58,7 +58,7 @@ public class UserManagementTest extends AdminBaseTest {
     @Test(groups = "regression", description = "ADM-02: Username already taken and passwords that do not match")
     public void shouldRejectTakenUsernameAndMismatchingPasswords() {
         loginAsAdmin();
-        UserFormPage form = SystemUsersPage.open(driver).clickAdd()
+        UserFormPage form = SystemUsersPage.open(driver()).clickAdd()
                 .enterUsername(ConfigReader.adminUsername())
                 .enterPasswords("Valid#Pass9", "Other#Pass9")
                 .saveExpectingErrors();
@@ -94,7 +94,7 @@ public class UserManagementTest extends AdminBaseTest {
             description = "ADM-02: Password that breaks one strength rule")
     public void shouldExplainWhichPasswordRuleIsBroken(String password, String expectedMessage) {
         loginAsAdmin();
-        UserFormPage form = SystemUsersPage.open(driver).clickAdd()
+        UserFormPage form = SystemUsersPage.open(driver()).clickAdd()
                 .enterPasswords(password, password);
 
         assertEquals(form.awaitError(Field.PASSWORD, expectedMessage), expectedMessage);
@@ -113,7 +113,7 @@ public class UserManagementTest extends AdminBaseTest {
         createUser(enabled, empNumber);
         createUser(disabled, empNumber);
         loginAsAdmin();
-        SystemUsersPage page = SystemUsersPage.open(driver);
+        SystemUsersPage page = SystemUsersPage.open(driver());
 
         page.filterByEmployee(employee).filterByRole(UserRole.ESS).filterByStatus(UserStatus.DISABLED).clickSearch();
         assertEquals(page.getUsers(), List.of(disabled.toRow()), "Disabled ESS users of the employee");
@@ -130,7 +130,7 @@ public class UserManagementTest extends AdminBaseTest {
         SystemUser user = createUserAsAdmin(UserRole.ESS, UserStatus.ENABLED);
         String newUsername = TestDataFactory.randomLoginDetails().username();
 
-        SystemUsersPage users = SystemUsersPage.open(driver)
+        SystemUsersPage users = SystemUsersPage.open(driver())
                 .searchByUsername(user.username())
                 .editUser(user.username())
                 .selectRole(UserRole.ADMIN)
@@ -149,14 +149,14 @@ public class UserManagementTest extends AdminBaseTest {
     @Test(groups = "regression", description = "ADM-06: Delete a user and keep its employee")
     public void shouldDeleteUserButNotItsEmployee() {
         SystemUser user = createUserAsAdmin(UserRole.ESS, UserStatus.ENABLED);
-        SystemUsersPage users = SystemUsersPage.open(driver).searchByUsername(user.username());
+        SystemUsersPage users = SystemUsersPage.open(driver()).searchByUsername(user.username());
 
         String message = users.deleteUser(user.username());
 
         assertEquals(message, "Successfully Deleted");
         assertEquals(users.searchByUsername(user.username()).getUsers(), List.of(), "Deleted user is not listed");
         String employeeId = user.employee().employeeId();
-        assertTrue(EmployeeListPage.open(driver).searchByEmployeeId(employeeId).table().hasRowWithCell(employeeId),
+        assertTrue(EmployeeListPage.open(driver()).searchByEmployeeId(employeeId).table().hasRowWithCell(employeeId),
                 "The employee of a deleted user should still exist");
     }
 }

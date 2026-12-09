@@ -45,7 +45,7 @@ public class MyInfoTest extends AdminBaseTest {
                 "The attachment should be listed");
 
         attachments.download(fileName);
-        Path downloaded = downloads.awaitFile(fileName);
+        Path downloaded = downloads().awaitFile(fileName);
 
         assertTrue(Files.size(downloaded) > 0, "The downloaded file should not be empty");
         assertEquals(Files.readAllBytes(downloaded), Files.readAllBytes(ATTACHMENT),

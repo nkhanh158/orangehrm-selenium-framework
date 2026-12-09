@@ -40,7 +40,7 @@ public class JobTitleTest extends AdminBaseTest {
         loginAsAdmin();
         deleteJobTitleAfterTest(jobTitle.title());
 
-        JobTitlesPage list = JobTitlesPage.open(driver)
+        JobTitlesPage list = JobTitlesPage.open(driver())
                 .clickAdd()
                 .enterJobTitle(jobTitle)
                 .save();
@@ -56,7 +56,7 @@ public class JobTitleTest extends AdminBaseTest {
         softly.assertAll();
 
         form.downloadCurrentSpecification();
-        Path downloaded = downloads.awaitFile(fileName(jobTitle.specification()));
+        Path downloaded = downloads().awaitFile(fileName(jobTitle.specification()));
 
         assertEquals(Files.readAllBytes(downloaded), Files.readAllBytes(jobTitle.specification()),
                 "The downloaded job specification should be the uploaded file");
@@ -92,7 +92,7 @@ public class JobTitleTest extends AdminBaseTest {
         // Removes the duplicate in case it is saved after all.
         deleteJobTitleAfterTest(duplicate);
 
-        JobTitleFormPage form = JobTitlesPage.open(driver).clickAdd()
+        JobTitleFormPage form = JobTitlesPage.open(driver()).clickAdd()
                 .enterTitle(duplicate)
                 .saveExpectingErrors();
 
@@ -106,7 +106,7 @@ public class JobTitleTest extends AdminBaseTest {
         JobTitleRow edited = new JobTitleRow(TestDataFactory.randomJobTitle().title(), "Edited description");
         deleteJobTitleAfterTest(edited.title());
 
-        JobTitlesPage list = JobTitlesPage.open(driver)
+        JobTitlesPage list = JobTitlesPage.open(driver())
                 .editJobTitle(jobTitle.title())
                 .enterTitle(edited.title())
                 .enterDescription(edited.description())
@@ -120,7 +120,7 @@ public class JobTitleTest extends AdminBaseTest {
     @Test(groups = "regression", description = "JOB-03: Delete a job title from its row")
     public void shouldRemoveDeletedJobTitleFromTable() {
         JobTitle jobTitle = createJobTitleAsAdmin();
-        JobTitlesPage list = JobTitlesPage.open(driver);
+        JobTitlesPage list = JobTitlesPage.open(driver());
 
         String message = list.deleteJobTitle(jobTitle.title());
 

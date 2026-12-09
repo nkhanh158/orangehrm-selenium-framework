@@ -14,7 +14,7 @@ public class DriverFactoryTest extends BaseTest {
 
     @Test
     public void shouldOpenBaseUrlInConfiguredBrowser() {
-        assertTrue(driver.getTitle().contains("OrangeHRM"),
-                "Unexpected page title: " + driver.getTitle());
+        assertTrue(driver().getTitle().contains("OrangeHRM"),
+                "Unexpected page title: " + driver().getTitle());
     }
 }

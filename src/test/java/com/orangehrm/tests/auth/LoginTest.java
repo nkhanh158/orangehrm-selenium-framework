@@ -28,7 +28,7 @@ public class LoginTest extends BaseTest {
     @Test(groups = {"smoke", "regression"}, description = "AUTH-01: Login with valid admin credentials")
     @Severity(SeverityLevel.BLOCKER)
     public void shouldOpenDashboardWhenCredentialsAreValid() {
-        DashboardPage dashboard = new LoginPage(driver)
+        DashboardPage dashboard = new LoginPage(driver())
                 .loginAs(ConfigReader.adminUsername(), ConfigReader.adminPassword());
 
         assertTrue(dashboard.isLoaded(), "Dashboard page should be loaded after login");
@@ -37,7 +37,7 @@ public class LoginTest extends BaseTest {
 
     @Test(groups = "regression", dataProvider = "invalidLogins", description = "AUTH-02: Login with invalid credentials")
     public void shouldRejectInvalidLogin(LoginAttempt attempt) {
-        LoginPage loginPage = new LoginPage(driver)
+        LoginPage loginPage = new LoginPage(driver())
                 .loginExpectingError(resolve(attempt.username()), resolve(attempt.password()));
 
         assertEquals(loginPage.getErrors(), attempt.expected());

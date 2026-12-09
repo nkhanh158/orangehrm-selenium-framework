@@ -39,7 +39,7 @@ public class EditEmployeeTest extends PimBaseTest {
         Employee employee = TestDataFactory.randomEmployee();
         int empNumber = createEmployee(employee);
         loginAsAdmin();
-        PersonalDetailsPage details = PersonalDetailsPage.open(driver, empNumber);
+        PersonalDetailsPage details = PersonalDetailsPage.open(driver(), empNumber);
         PersonalDetails before = details.getPersonalDetails();
         PersonalDetails expected = before
                 .withMiddleName(NEW_MIDDLE_NAME)

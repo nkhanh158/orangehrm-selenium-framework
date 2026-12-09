@@ -34,7 +34,7 @@ public class EmployeeCrossCheckTest extends PimBaseTest {
         Employee employee = TestDataFactory.randomEmployeeWithMiddleName();
         createEmployeesAsAdmin(employee);
 
-        EmployeeListPage list = EmployeeListPage.open(driver).searchByEmployeeId(employee.employeeId());
+        EmployeeListPage list = EmployeeListPage.open(driver()).searchByEmployeeId(employee.employeeId());
 
         assertEquals(list.table().getColumnValues("Id"), List.of(employee.employeeId()), "Id");
         assertEquals(list.table().getColumnValues("First (& Middle) Name"),
@@ -49,7 +49,7 @@ public class EmployeeCrossCheckTest extends PimBaseTest {
     public void shouldReturnPersonalDetailsEditedInTheUi() {
         int empNumber = createEmployee(TestDataFactory.randomEmployee());
         loginAsAdmin();
-        PersonalDetailsPage details = PersonalDetailsPage.open(driver, empNumber);
+        PersonalDetailsPage details = PersonalDetailsPage.open(driver(), empNumber);
         PersonalDetails expected = details.getPersonalDetails()
                 .withMiddleName(NEW_MIDDLE_NAME)
                 .withDateOfBirth(NEW_DATE_OF_BIRTH)
@@ -62,7 +62,7 @@ public class EmployeeCrossCheckTest extends PimBaseTest {
                 .save();
         assertEquals(message, "Successfully Updated");
 
-        assertEquals(new EmployeeApi(ApiClient.sessionOf(driver)).getPersonalDetails(empNumber), expected,
+        assertEquals(new EmployeeApi(ApiClient.sessionOf(driver())).getPersonalDetails(empNumber), expected,
                 "The API should return the edited fields and keep the others");
     }
 }

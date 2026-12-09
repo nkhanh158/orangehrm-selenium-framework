@@ -73,7 +73,7 @@ public class AddEmployeeTest extends BaseTest {
                 .save()
                 .getEmployee();
 
-        DashboardPage dashboard = new DashboardPage(driver).header().logout()
+        DashboardPage dashboard = new DashboardPage(driver()).header().logout()
                 .loginAs(login.username(), login.password());
 
         assertTrue(dashboard.isLoaded(), "New user should reach the Dashboard");
@@ -108,7 +108,7 @@ public class AddEmployeeTest extends BaseTest {
 
         assertEquals(form.getError(Field.EMPLOYEE_ID), "Employee Id already exists");
         assertTrue(form.isLoaded(), "Form with a duplicate Employee Id should not be saved");
-        assertEquals(EmployeeListPage.open(driver).searchByName(existing.lastName()).table().getRowCount(), 1,
+        assertEquals(EmployeeListPage.open(driver()).searchByName(existing.lastName()).table().getRowCount(), 1,
                 "Only the original employee should carry the marker");
     }
 

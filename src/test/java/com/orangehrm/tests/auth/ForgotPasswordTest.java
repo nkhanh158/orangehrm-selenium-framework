@@ -29,7 +29,7 @@ public class ForgotPasswordTest extends BaseTest {
 
     @Test(groups = "regression", description = "AUTH-06: Forgot password link opens the Reset Password page")
     public void shouldOpenResetPasswordPageFromLoginPage() {
-        ForgotPasswordPage forgotPassword = new LoginPage(driver).clickForgotPassword();
+        ForgotPasswordPage forgotPassword = new LoginPage(driver()).clickForgotPassword();
 
         assertTrue(forgotPassword.isLoaded(), "Reset Password page should open");
         assertEquals(forgotPassword.getTitle(), "Reset Password");
@@ -46,7 +46,7 @@ public class ForgotPasswordTest extends BaseTest {
         String username = ConfigReader.adminUsername();
         Instant requestedAt = Instant.now();
 
-        PasswordResetSentPage sent = new LoginPage(driver).clickForgotPassword().requestReset(username);
+        PasswordResetSentPage sent = new LoginPage(driver()).clickForgotPassword().requestReset(username);
 
         assertTrue(sent.isLoaded(), "Confirmation page should open");
         assertEquals(sent.getTitle(), "Reset Password link sent successfully");
@@ -56,7 +56,7 @@ public class ForgotPasswordTest extends BaseTest {
         String resetLink = email.findLink(ConfigReader.baseUrl() + RESET_LINK_PATH)
                 .orElseThrow(() -> new AssertionError("Reset email should contain a link to " + RESET_LINK_PATH));
 
-        ResetPasswordPage reset = ResetPasswordPage.open(driver, resetLink);
+        ResetPasswordPage reset = ResetPasswordPage.open(driver(), resetLink);
 
         assertTrue(reset.isLoaded(), "Reset link should open the page to set a new password");
         assertEquals(reset.getUsername(), username, "Reset page should be for the user who requested it");
@@ -64,7 +64,7 @@ public class ForgotPasswordTest extends BaseTest {
 
     @Test(groups = "regression", description = "AUTH-06: Cancel on the Reset Password page returns to Login")
     public void shouldReturnToLoginPageWhenResetIsCancelled() {
-        LoginPage loginPage = new LoginPage(driver).clickForgotPassword().cancel();
+        LoginPage loginPage = new LoginPage(driver()).clickForgotPassword().cancel();
 
         assertTrue(loginPage.isLoaded(), "Login page should open after cancelling the reset");
     }

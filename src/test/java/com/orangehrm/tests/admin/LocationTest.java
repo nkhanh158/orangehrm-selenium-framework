@@ -31,7 +31,7 @@ public class LocationTest extends AdminBaseTest {
         loginAsAdmin();
         deleteLocationAfterTest(location.name());
 
-        LocationsPage locations = LocationsPage.open(driver)
+        LocationsPage locations = LocationsPage.open(driver())
                 .clickAdd()
                 .enterLocation(location)
                 .save();

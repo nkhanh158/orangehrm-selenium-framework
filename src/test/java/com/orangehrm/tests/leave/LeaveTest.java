@@ -42,7 +42,7 @@ public class LeaveTest extends AdminBaseTest {
         createEmployeesAsAdmin(employee);
         LocalDate day = prepareLeave(employee, 1).get(0);
 
-        String message = AssignLeavePage.open(driver)
+        String message = AssignLeavePage.open(driver())
                 .assign(employee, LeaveRequest.oneDay(LEAVE_TYPE, day, "Family event"));
 
         assertEquals(message, SAVED, "Toast after assigning");
@@ -60,11 +60,11 @@ public class LeaveTest extends AdminBaseTest {
         LocalDate day = prepareLeave(employee, 1).get(0);
 
         switchUser().loginAs(user.username(), user.password());
-        String message = ApplyLeavePage.open(driver).apply(LeaveRequest.oneDay(LEAVE_TYPE, day, "Medical appointment"));
+        String message = ApplyLeavePage.open(driver()).apply(LeaveRequest.oneDay(LEAVE_TYPE, day, "Medical appointment"));
         assertEquals(message, SAVED, "Toast after applying");
 
         startNewAdminSession();
-        LeaveListPage leaveList = LeaveListPage.open(driver)
+        LeaveListPage leaveList = LeaveListPage.open(driver())
                 .filterByDates(day, day)
                 .filterByStatus(LeaveStatus.PENDING_APPROVAL)
                 .filterByEmployee(employee)
@@ -92,7 +92,7 @@ public class LeaveTest extends AdminBaseTest {
         LocalDate inside = days.get(0);
         LocalDate outside = days.get(1);
         for (LocalDate day : days) {
-            assertEquals(AssignLeavePage.open(driver).assign(employee, LeaveRequest.oneDay(LEAVE_TYPE, day, "Day off")),
+            assertEquals(AssignLeavePage.open(driver()).assign(employee, LeaveRequest.oneDay(LEAVE_TYPE, day, "Day off")),
                     SAVED, "Toast after assigning leave on " + day);
         }
 
@@ -109,7 +109,7 @@ public class LeaveTest extends AdminBaseTest {
      * Picks {@code count} working days after today and gives the employee enough days of leave for them, as Admin.
      */
     private List<LocalDate> prepareLeave(Employee employee, int count) {
-        LeaveFlow flow = new LeaveFlow(driver);
+        LeaveFlow flow = new LeaveFlow(driver());
         LocalDate today = LocalDate.now();
         LeaveCalendar calendar = flow.readLeaveCalendar(today);
         List<LocalDate> days = calendar.nextWorkingDays(today, count);
@@ -118,7 +118,7 @@ public class LeaveTest extends AdminBaseTest {
     }
 
     private List<LeaveRow> leaveOf(Employee employee, LocalDate from, LocalDate to, LeaveStatus status) {
-        return LeaveListPage.open(driver)
+        return LeaveListPage.open(driver())
                 .filterByDates(from, to)
                 .filterByStatus(status)
                 .filterByEmployee(employee)

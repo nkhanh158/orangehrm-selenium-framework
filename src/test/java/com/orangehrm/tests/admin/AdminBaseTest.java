@@ -40,7 +40,7 @@ public abstract class AdminBaseTest extends PimBaseTest {
         JobTitle jobTitle = TestDataFactory.randomJobTitle();
         loginAsAdmin();
         deleteJobTitleAfterTest(jobTitle.title());
-        new JobTitleFlow(driver).createJobTitle(jobTitle);
+        new JobTitleFlow(driver()).createJobTitle(jobTitle);
         return jobTitle;
     }
 

@@ -22,13 +22,13 @@ public class TopMenuTest extends BaseTest {
     @Test(groups = "regression", description = "UI-01: Open a page from a submenu of the Admin top menu")
     public void shouldOpenJobTitlesFromJobSubmenu() {
         loginAsAdmin();
-        SystemUsersPage admin = SystemUsersPage.open(driver);
+        SystemUsersPage admin = SystemUsersPage.open(driver());
 
         List<String> jobItems = admin.topMenu().openSubmenu("Job");
         assertEquals(jobItems, List.of("Job Titles", "Pay Grades", "Employment Status", "Job Categories", "Work Shifts"));
 
         admin.topMenu().selectItem("Job Titles");
-        JobTitlesPage jobTitles = new JobTitlesPage(driver);
+        JobTitlesPage jobTitles = new JobTitlesPage(driver());
         assertTrue(jobTitles.isLoaded(), "Job Titles should open");
         assertEquals(jobTitles.header().getBreadcrumb(), List.of("Admin", "Job"));
     }
