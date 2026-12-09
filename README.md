@@ -11,6 +11,7 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 - Selenium WebDriver 4 (drivers resolved by Selenium Manager)
 - TestNG
 - REST Assured for the application's REST API
+- JDBC with the MariaDB driver for the database of the local environments
 - Log4j 2
 - Allure Report 2
 - Datafaker, Jackson and Apache POI for test data
@@ -32,11 +33,11 @@ mvn clean test
 
 ## Environments
 
-| Environment | Application | Mail catcher | Data |
-| --- | --- | --- | --- |
-| `demo` (default) | https://opensource-demo.orangehrmlive.com | none | shared with everyone, reset at any time |
-| `dev` | http://localhost:8080 | http://localhost:8025 | your own |
-| `staging` | http://localhost:8081 | http://localhost:8026 | your own, separate from `dev` |
+| Environment | Application | Mail catcher | Database | Data |
+| --- | --- | --- | --- | --- |
+| `demo` (default) | https://opensource-demo.orangehrmlive.com | none | no access | shared with everyone, reset at any time |
+| `dev` | http://localhost:8080 | http://localhost:8025 | `localhost:3307` | your own |
+| `staging` | http://localhost:8081 | http://localhost:8026 | `localhost:3308` | your own, separate from `dev` |
 
 The local environments run OrangeHRM 5.9.1, MariaDB and [Mailpit](https://mailpit.axllent.org/), which catches
 every email the application sends. One Compose file serves both; the env file gives each its own project name and
@@ -53,11 +54,13 @@ docker compose --env-file docker/dev.env -f docker/docker-compose-app.yml down -
 The first start installs OrangeHRM without the web installer (about 2 minutes) and adds the baseline data from
 `docker/orangehrm/seed.sql`: employment statuses and 60 employees, so that the employee list has a second page like
 the demo, and what the Leave module needs, as on the demo: a leave period from 1 January, leave types and holidays.
-An environment started before the leave data was added needs `down -v` once to get it. Admin logs in with `Admin` / `Admin@Local1`. These credentials protect throwaway data on your machine
-only, so they are committed: every port is bound to `127.0.0.1`.
+Admin logs in with `Admin` / `Admin@Local1`. These credentials protect throwaway data on your machine only, so they
+are committed: every port is bound to `127.0.0.1`.
 
-Tests that need something only a local environment has, such as the password reset email, are skipped on the demo
-with the reason in the report.
+An environment created before the leave data or the database user was added needs `down -v` once to get them.
+
+Tests that need something only a local environment has, such as the password reset email or the database, are
+skipped on the demo with the reason in the report.
 
 `src/test/resources/config/<env>.properties` also describes how the application of that environment is configured
 where tests depend on it, such as the password policy (`passwordMinLength`, `passwordRequiredCharacters`), which an
@@ -79,7 +82,7 @@ mvn clean test -Pregression -Dbrowser=edge -Dheadless=true
 ```
 
 Groups: `smoke` (also in `regression`), `regression`, `api` (also in `regression`: tests that call the API without
-a browser), `framework` (tests of the framework itself, no application needed except for the driver check) and
+a browser), `db` (also in `regression`: tests that read the database, skipped on the demo), `framework` (tests of the framework itself, no application needed except for the driver check) and
 `serial` (tests that change or count shared state and must not run alongside others).
 
 ### Options
@@ -122,8 +125,8 @@ Every failure gets a first guess at its cause, shown on the Categories page of t
 
 | Failure type | Typical exception | Retried |
 | --- | --- | --- |
-| Suspected environment problem: server error | any, while the page received a 5xx response | yes |
-| Suspected environment problem: browser or network | lost browser session, connection refused, `net::ERR_*` | yes |
+| Suspected environment problem: server error | any, while the page received a 5xx response; a 5xx answer to a call of the test to the API | yes |
+| Suspected environment problem: browser or network | lost browser session, connection refused, `net::ERR_*`, database not reachable | yes |
 | Timed out waiting: slow environment or wrong locator | `TimeoutException` | yes |
 | Suspected product defect | `AssertionError` | no |
 | Suspected test defect | any other, e.g. `NoSuchElementException` | no |
@@ -198,6 +201,33 @@ assigns, not by the Employee Id shown in the UI. Answers:
 Every call is logged with its status and duration, and its request and response bodies are attached to the step in
 the Allure report. Headers are not, since the Cookie header holds the session id, and passwords in request bodies are
 masked. The login requests are neither logged nor attached.
+
+## Database
+
+The local environments publish their MariaDB database on `localhost` (`dev`: 3307, `staging`: 3308). The tests read
+it with JDBC (`com.orangehrm.db`) to check what the UI has stored, as the user `qa_reader`, which may only run
+`SELECT` on the database `orangehrm` (`docker/db/readonly-user.sql`). To browse it, connect a client such as DBeaver
+with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Driver | MariaDB |
+| Host and port | `localhost`, `3307` for `dev` or `3308` for `staging` |
+| Database | `orangehrm` |
+| User and password | `qa_reader` / `reader-local` |
+
+Tables and columns used by the tests:
+
+| Table | Columns |
+| --- | --- |
+| `hs_hr_employee` | `employee_id`, `emp_firstname`, `emp_middle_name`, `emp_lastname`, `emp_other_id`, `nation_code`, `emp_marital_status`, `emp_birthday` (`DATE`), `emp_gender` (1: Male, 2: Female, `NULL`: not set) |
+| `ohrm_nationality` | `id`, `name` |
+
+Deleting an employee in OrangeHRM removes its row; `hs_hr_employee` has no column that marks a row as deleted.
+
+Every query opens its own connection, read-only, and closes it at once, so tests running in parallel never share
+one and no connection stays open after a failure. Values are passed as parameters of a `PreparedStatement`, never
+written into the SQL.
 
 ## Design Decisions
 
