@@ -10,6 +10,8 @@ import org.openqa.selenium.remote.UnreachableBrowserException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.sql.SQLNonTransientConnectionException;
+import java.sql.SQLTransientConnectionException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -53,7 +55,9 @@ public final class FailureClassifier {
                 || throwable instanceof UnreachableBrowserException
                 || throwable instanceof ConnectException
                 || throwable instanceof SocketTimeoutException
-                || throwable instanceof UnknownHostException) {
+                || throwable instanceof UnknownHostException
+                || throwable instanceof SQLTransientConnectionException
+                || throwable instanceof SQLNonTransientConnectionException) {
             return true;
         }
         return throwable instanceof WebDriverException

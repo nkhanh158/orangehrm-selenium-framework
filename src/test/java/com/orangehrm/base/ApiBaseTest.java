@@ -4,11 +4,13 @@ import com.orangehrm.api.ApiClient;
 import com.orangehrm.api.AuthApi;
 import com.orangehrm.api.EmployeeApi;
 import com.orangehrm.config.ConfigReader;
+import com.orangehrm.db.EmployeeDao;
 import com.orangehrm.listeners.AllureResultsListener;
 import com.orangehrm.listeners.TestListener;
 import com.orangehrm.models.Employee;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.testng.SkipException;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
@@ -17,7 +19,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Base of every test of the application: cleanup of test data and an API session as Admin. Tests of the API extend
+ * Base of every test of the application: cleanup of test data, an API session as Admin and access to the database
+ * where the environment gives it. Tests of the API extend
  * it directly; {@link BaseTest} adds a browser.
  * <p>
  * Test data is created and removed through the API where the UI is not under test. Cleanup therefore does not depend
@@ -61,6 +64,15 @@ public abstract class ApiBaseTest {
             adminApi = AuthApi.login(ConfigReader.adminUsername(), ConfigReader.adminPassword());
         }
         return adminApi;
+    }
+
+    /**
+     * The employees in the database of the environment. Call it before creating test data: it skips the test, with the
+     * reason in the report, where the tests have no access to the database, such as on the demo.
+     */
+    protected EmployeeDao employeeDatabase() {
+        return new EmployeeDao(ConfigReader.database().orElseThrow(() -> new SkipException(
+                "Needs database access: environment " + ConfigReader.environment() + " has no dbUrl")));
     }
 
     /**

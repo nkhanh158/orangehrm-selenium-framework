@@ -3,7 +3,7 @@
 Manual test case specifications. Every automated test references its ID in the TestNG `description`.
 
 **Groups:** `smoke` – critical path, run on every push · `regression` – full suite · `api` – tests that call the
-API without a browser.
+API without a browser · `db` – tests that read the database, skipped where it cannot be reached, such as on the demo.
 
 Test data that a test needs but does not verify, such as the employee of PIM-09, is created through the API, and
 everything a test creates is deleted through the API afterwards.
@@ -181,8 +181,10 @@ the baseline data of the local environments both contain.
 | 1 | Open Personal Details of a created employee and record the current values | — |
 | 2 | Change Middle Name, Date of Birth and Gender, click **Save** | "Successfully Updated" toast |
 | 3 | Reload the page | New values are displayed; untouched fields keep their previous values |
+| 4 | Where the database can be reached: read the employee's row | The same values as in step 3 |
 
 The new date of birth has a day above 12, so a day/month mix-up in the configured date format would be detected.
+Step 4 would also find a date stored with day and month swapped that the page swaps back when it shows it.
 
 ### PIM-09 – Delete an employee from its table row
 
@@ -520,3 +522,28 @@ the group `api` as well.
 
 For an employee the user may not see, the API answers as for one that does not exist, so it does not tell which
 employees exist.
+
+## 10. Database
+
+The local environments let the tests read the database with a user that may only run `SELECT`. Employees are stored
+in `hs_hr_employee`, one row per employee. On the demo the tests have no access to the database, so these tests are
+skipped there.
+
+### DB-01 – An employee added in the UI is stored in the database
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Add an employee with first, middle and last name and a unique Employee Id in **PIM > Add Employee** | Personal Details show the saved names |
+| 2 | Read the row with the Employee Id from `hs_hr_employee` | One row with the same first, middle and last name |
+| 3 | Count the rows with the unique last name | 1 |
+
+### DB-02 – An employee deleted in the UI is removed from the database
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Create employees A and B sharing a last name marker | Two rows with the marker |
+| 2 | In **PIM**, search by the marker and delete A from its row | "Successfully Deleted" toast |
+| 3 | Read the rows of A and B | No row for A; B's row is unchanged |
+| 4 | Count the rows with the marker | 1 |
+
+OrangeHRM removes the row of a deleted employee; the table has no column that marks a row as deleted.

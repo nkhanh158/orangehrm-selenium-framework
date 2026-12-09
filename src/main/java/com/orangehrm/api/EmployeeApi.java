@@ -21,9 +21,6 @@ public class EmployeeApi {
     public static final String EMPLOYEES = "/pim/employees";
 
     private static final Logger LOG = LogManager.getLogger(EmployeeApi.class);
-    // Codes of the Gender field in the API.
-    private static final int MALE = 1;
-    private static final int FEMALE = 2;
 
     private final ApiClient api;
 
@@ -65,7 +62,7 @@ public class EmployeeApi {
                 data.nationality() == null ? null : data.nationality().name(),
                 data.maritalStatus(),
                 data.birthday() == null ? null : LocalDate.parse(data.birthday()),
-                gender(data.gender()));
+                Gender.fromCode(data.gender()));
     }
 
     /**
@@ -95,17 +92,6 @@ public class EmployeeApi {
         } else {
             LOG.info("Employee {} not found, nothing to delete", employeeId);
         }
-    }
-
-    private static Gender gender(Integer code) {
-        if (code == null) {
-            return null;
-        }
-        return switch (code) {
-            case MALE -> Gender.MALE;
-            case FEMALE -> Gender.FEMALE;
-            default -> throw new IllegalStateException("Unknown gender code " + code);
-        };
     }
 
     record EmployeeData(int empNumber, String firstName, String middleName, String lastName, String employeeId) {
