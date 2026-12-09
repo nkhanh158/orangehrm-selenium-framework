@@ -13,6 +13,8 @@ test-output/
 # Local secrets
 .env
 *.env
+# Project names and ports of the local Docker environments, no secrets
+!docker/*.env
 
 # IDE
 .idea/
