@@ -24,7 +24,9 @@ public class EditEmployeeTest extends PimBaseTest {
 
     @Test(groups = "regression", description = "PIM-08: Edit Personal Details")
     public void shouldKeepEditedPersonalDetailsAfterReload() {
-        PersonalDetailsPage details = createEmployeesAsAdmin(TestDataFactory.randomEmployee());
+        int empNumber = createEmployee(TestDataFactory.randomEmployee());
+        loginAsAdmin();
+        PersonalDetailsPage details = PersonalDetailsPage.open(driver, empNumber);
         PersonalDetails before = details.getPersonalDetails();
         PersonalDetails expected = before
                 .withMiddleName(NEW_MIDDLE_NAME)

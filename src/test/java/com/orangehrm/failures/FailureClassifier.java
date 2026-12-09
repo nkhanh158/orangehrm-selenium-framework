@@ -1,5 +1,6 @@
 package com.orangehrm.failures;
 
+import com.orangehrm.api.ApiException;
 import org.openqa.selenium.NoSuchSessionException;
 import org.openqa.selenium.SessionNotCreatedException;
 import org.openqa.selenium.TimeoutException;
@@ -29,12 +30,14 @@ public final class FailureClassifier {
      * @param failure      what the test threw
      * @param serverErrors server responses with a 5xx status seen by the page when the test failed. A server error
      *                     explains a failed assertion too, e.g. when a save did not reach the database.
+     *                     A 5xx answer to a call of the test itself to the API is found in the failure.
      */
     public static FailureType classify(Throwable failure, List<String> serverErrors) {
-        if (!serverErrors.isEmpty()) {
+        List<Throwable> chain = causeChain(failure);
+        if (!serverErrors.isEmpty()
+                || chain.stream().anyMatch(cause -> cause instanceof ApiException api && api.isServerError())) {
             return FailureType.SERVER_ERROR;
         }
-        List<Throwable> chain = causeChain(failure);
         if (chain.stream().anyMatch(FailureClassifier::isBrowserOrNetworkFailure)) {
             return FailureType.BROWSER_OR_NETWORK;
         }

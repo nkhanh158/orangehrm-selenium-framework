@@ -2,7 +2,6 @@ package com.orangehrm.tests.admin;
 
 import com.orangehrm.config.ConfigReader;
 import com.orangehrm.data.TestDataFactory;
-import com.orangehrm.flows.UserFlow;
 import com.orangehrm.models.Employee;
 import com.orangehrm.models.PasswordPolicy;
 import com.orangehrm.models.PasswordPolicy.CharacterClass;
@@ -108,12 +107,13 @@ public class UserManagementTest extends AdminBaseTest {
     @Test(groups = "regression", description = "ADM-03: Filter users by employee, role and status")
     public void shouldListOnlyUsersMatchingTheFilters() {
         Employee employee = TestDataFactory.randomEmployee();
-        createEmployeesAsAdmin(employee);
+        int empNumber = createEmployee(employee);
         SystemUser enabled = TestDataFactory.randomSystemUser(employee, UserRole.ESS, UserStatus.ENABLED);
         SystemUser disabled = TestDataFactory.randomSystemUser(employee, UserRole.ESS, UserStatus.DISABLED);
-        UserFlow users = new UserFlow(driver);
-        users.createUser(enabled);
-        SystemUsersPage page = users.createUser(disabled);
+        createUser(enabled, empNumber);
+        createUser(disabled, empNumber);
+        loginAsAdmin();
+        SystemUsersPage page = SystemUsersPage.open(driver);
 
         page.filterByEmployee(employee).filterByRole(UserRole.ESS).filterByStatus(UserStatus.DISABLED).clickSearch();
         assertEquals(page.getUsers(), List.of(disabled.toRow()), "Disabled ESS users of the employee");

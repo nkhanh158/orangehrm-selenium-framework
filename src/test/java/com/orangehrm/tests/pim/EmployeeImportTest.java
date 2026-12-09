@@ -26,11 +26,10 @@ public class EmployeeImportTest extends BaseTest {
     @Test(groups = "regression", dataProvider = "employeesFromExcel",
             description = "PIM-13: Create employees from an Excel file")
     public void shouldCreateEmployeeFromExcelRow(String description, Employee employee) {
-        EmployeeFlow flow = new EmployeeFlow(driver);
-        cleanupAfterTest(() -> flow.deleteEmployeeIfExists(employee.employeeId()));
+        deleteEmployeeAfterTest(employee.employeeId());
         loginAsAdmin();
 
-        assertEquals(flow.createEmployee(employee).getEmployee(), employee, "Saved names should be unchanged");
+        assertEquals(new EmployeeFlow(driver).createEmployee(employee).getEmployee(), employee, "Saved names should be unchanged");
 
         EmployeeListPage list = EmployeeListPage.open(driver).searchByEmployeeId(employee.employeeId());
         assertTrue(list.table().hasRowWithCell(employee.employeeId()), "Employee should be found by Employee Id");
