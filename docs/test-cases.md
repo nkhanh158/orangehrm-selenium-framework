@@ -2,7 +2,11 @@
 
 Manual test case specifications. Every automated test references its ID in the TestNG `description`.
 
-**Groups:** `smoke` – critical path, run on every push · `regression` – full suite.
+**Groups:** `smoke` – critical path, run on every push · `regression` – full suite · `api` – tests that call the
+API without a browser.
+
+Test data that a test needs but does not verify, such as the employee of PIM-09, is created through the API, and
+everything a test creates is deleted through the API afterwards.
 
 ## 1. Authentication
 
@@ -450,3 +454,69 @@ Assigned leave needs no approval.
 
 Both ends of the range are included. The day before D2 may be a Sunday, which shows that the range compares dates,
 not working days.
+
+## 9. API
+
+The pages of OrangeHRM 5 get their data from a REST API under `/web/index.php/api/v2`. The API accepts the session
+cookie of a logged-in user and answers as that user. Successful calls answer HTTP 200 with
+`{"data": ..., "meta": ..., "rels": []}`; rejected input answers HTTP 422 with the names of the fields it did not
+accept in `error.data.invalidParamKeys`.
+
+API-01 and API-02 compare the API with the UI. API-03 to API-07 call the API only, without a browser, and belong to
+the group `api` as well.
+
+### API-01 – An employee created through the API is listed in the UI
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | `POST /pim/employees` with first, middle and last name and a unique Employee Id | HTTP 200 |
+| 2 | Log in as Admin, open **PIM** and search by the Employee Id | One row: the Id, "First Middle" and the last name |
+
+### API-02 – Personal Details edited in the UI are returned by the API
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Open Personal Details of an employee and record the current values | — |
+| 2 | Change Middle Name, Date of Birth and Gender, click **Save** | "Successfully Updated" toast |
+| 3 | With the session of the browser, `GET /pim/employees/{empNumber}/personal-details` | The new values; untouched fields keep their previous values |
+
+### API-03 – Create an employee and read it back
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | `POST /pim/employees` with first, middle and last name and a unique Employee Id | HTTP 200; the response repeats the four fields and gives an `empNumber` |
+| 2 | `GET /pim/employees/{empNumber}` | The same four fields |
+
+### API-04 – Create an employee without a required field
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | `POST /pim/employees` without `firstName` | HTTP 422, "Invalid Parameter", `invalidParamKeys` is `["firstName"]` |
+| 2 | Search for the Employee Id of the request | No employee was saved |
+| 3 | Separate run: without `lastName` | Same result for `lastName` |
+
+### API-05 – Create an employee with an Employee Id in use
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Create an employee | Saved |
+| 2 | `POST /pim/employees` with another name and the same Employee Id | HTTP 422, `invalidParamKeys` is `["employeeId"]` |
+| 3 | Search by the last name of the first employee | Only the first employee |
+
+### API-06 – Call the API without logging in
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | `GET /pim/employees` without a session cookie | HTTP 401, "Session expired", no data |
+
+### API-07 – An ESS user reads only its own employee record
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | Create employees A and B and an ESS user of A; log in as that user | Logged in |
+| 2 | `GET /pim/employees/{A}/personal-details` | HTTP 200 with the data of A |
+| 3 | `GET /pim/employees/{B}/personal-details` | HTTP 422, `invalidParamKeys` is `["empNumber"]` |
+| 4 | `GET /admin/users` | HTTP 403, "Unauthorized" |
+
+For an employee the user may not see, the API answers as for one that does not exist, so it does not tell which
+employees exist.

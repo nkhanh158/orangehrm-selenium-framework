@@ -10,6 +10,7 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 - Maven
 - Selenium WebDriver 4 (drivers resolved by Selenium Manager)
 - TestNG
+- REST Assured for the application's REST API
 - Log4j 2
 - Allure Report 2
 - Datafaker, Jackson and Apache POI for test data
@@ -77,9 +78,9 @@ mvn clean test -Psmoke
 mvn clean test -Pregression -Dbrowser=edge -Dheadless=true
 ```
 
-Groups: `smoke` (also in `regression`), `regression`, `framework` (tests of the framework itself, no application
-needed except for the driver check) and `serial` (tests that change or count shared state and must not run alongside
-others).
+Groups: `smoke` (also in `regression`), `regression`, `api` (also in `regression`: tests that call the API without
+a browser), `framework` (tests of the framework itself, no application needed except for the driver check) and
+`serial` (tests that change or count shared state and must not run alongside others).
 
 ### Options
 
@@ -148,7 +149,67 @@ mvn clean test -Psmoke -DlogLevel=DEBUG
 
 Selenium (java.util.logging) and TestNG (SLF4J) log through Log4j as well, so all output follows `log4j2.xml`.
 
+## API
+
+The pages of OrangeHRM 5 load and save their data through a REST API under `/web/index.php/api/v2`, which can be
+watched in the Network tab of the browser's developer tools. The framework calls it with REST Assured
+(`com.orangehrm.api`) for two purposes: to create and delete test data faster than through the UI, and to test the
+API itself.
+
+### Logging in
+
+The API has no tokens of its own. It accepts the session cookie of a logged-in user, named `orangehrm` over HTTPS
+and `_orangehrm` over HTTP, and answers as that user. A client gets a session in one of two ways:
+
+- From the browser: `ApiClient.sessionOf(driver)` takes the cookie of the logged-in browser, so the API answers as
+  the user of the UI test.
+- Without a browser: `AuthApi.login(username, password)` does what the login page does. `GET /web/index.php/auth/login`
+  starts a session and returns a page that holds a form token (`:token="..."`, a JSON string in an HTML attribute).
+  `POST /web/index.php/auth/validate` with the form fields `_token`, `username` and `password` and the session cookie
+  logs in: the answer redirects to the Dashboard, or back to the login page when the credentials are rejected.
+
+### Endpoints used
+
+| Purpose | Method and path | Body or query |
+| --- | --- | --- |
+| Search employees | `GET /pim/employees` | `nameOrId` (also matches part of a name or id), `includeEmployees=currentAndPast`, `limit`, `offset` |
+| Create an employee | `POST /pim/employees` | `firstName`, `middleName`, `lastName`, `employeeId` (at most 10 characters, unique) |
+| Read an employee | `GET /pim/employees/{empNumber}` | — |
+| Read Personal Details | `GET /pim/employees/{empNumber}/personal-details` | — |
+| Delete employees | `DELETE /pim/employees` | `{"ids": [empNumber, ...]}`; also deletes their users and leave |
+| Create a user | `POST /admin/users` | `username`, `password`, `status` (true: Enabled), `userRoleId` (1: Admin, 2: ESS), `empNumber` |
+| List users | `GET /admin/users` | `username`, `limit` |
+| List job titles | `GET /admin/job-titles` | `limit=0` lists all |
+| Delete job titles | `DELETE /admin/job-titles` | `{"ids": [...]}` |
+| List locations | `GET /admin/locations` | `name` (also matches part of a name), `limit` |
+| Delete locations | `DELETE /admin/locations` | `{"ids": [...]}` |
+
+Paths are relative to `/web/index.php/api/v2`. An employee is addressed by its `empNumber`, which the application
+assigns, not by the Employee Id shown in the UI. Answers:
+
+| Status | When | Body |
+| --- | --- | --- |
+| 200 | success, also for a create | `{"data": ..., "meta": ..., "rels": []}` |
+| 401 | no session or an expired one | `{"error": {"status": 401, "message": "Session expired"}}` |
+| 403 | the user's role may not call it | `{"error": {"status": 403, "message": "Unauthorized"}}` |
+| 404 | deleting records that do not exist | `{"error": {"status": "404", "message": "Records Not Found"}}` |
+| 422 | invalid input, or a record that does not exist or the user may not see | `{"error": {"status": "422", "message": "Invalid Parameter", "data": {"invalidParamKeys": ["firstName"]}}}` |
+
+Every call is logged with its status and duration, and its request and response bodies are attached to the step in
+the Allure report. Headers are not, since the Cookie header holds the session id, and passwords in request bodies are
+masked. The login requests are neither logged nor attached.
+
 ## Design Decisions
+
+### Test data through the API
+
+A test creates the data it needs but does not verify through the API, and deletes everything it has created through
+the API, also when it fails. PIM-09, which needs two employees, took about 21 seconds on the local environment when
+they were created through the UI and takes about 11 through the API. Cleanup through the API does not depend on the browser either: it works after the test has
+logged in as another user, and after the browser has crashed. The API session for setup and cleanup is logged in
+separately from the browser, so that logging out in the browser does not end it.
+
+The UI still creates the data where creating it is what the test verifies, as in PIM-01 or ADM-01.
 
 ### Explicit waits only
 
