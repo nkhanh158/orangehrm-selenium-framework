@@ -74,7 +74,7 @@ OrangeHRM administrator can change and which differs between the demo and a fres
 | --- | --- | --- |
 | `regression` (default) | `testng-regression.xml` | Every test, one at a time |
 | `smoke` | `testng-smoke.xml` | Framework self-tests and the `smoke` group: the main user journeys, about 3½ minutes on the demo |
-| `parallel` | `testng-parallel.xml` | Every test, three test classes at a time; the `serial` group runs afterwards on its own |
+| `parallel` | `testng-parallel.xml` | Every test, three test methods at a time; the `serial` group runs afterwards on its own |
 
 ```bash
 mvn clean test -Psmoke
@@ -284,9 +284,20 @@ instead, so that the attempt appears as a failed retry and the final result can 
 
 ### Parallel execution
 
-`BaseTest` keeps the WebDriver in an instance field, and TestNG creates one instance per test class. Test classes
-can therefore run in parallel, but methods of the same class would share one driver, so the parallel suite uses
-`parallel="classes"`.
+The parallel suite runs three test methods at a time (`parallel="methods"`, `thread-count="3"`). TestNG creates one
+instance per test class, so methods of the same class running at the same time share that instance and its fields.
+The state of a test is therefore kept per thread instead:
+
+- `DriverManager` holds the browser in a `ThreadLocal<WebDriver>`. Tests reach it through `driver()` in `BaseTest`,
+  and the failure listener takes the browser of the failed test from it.
+- `ApiBaseTest` keeps the cleanup actions and the Admin API session per thread, and `BaseTest` the download folder.
+
+TestNG runs the setup, the body and the teardown of a test on the same thread, and a retry right after on that thread
+too. Threads are reused for the next test, so the browser is quit and removed from the thread when a test ends; a
+thread that still has a browser refuses to start a second one.
+
+Without the `ThreadLocal`, two tests of one class would write their browser into the same field: the first would then
+click in the browser of the second, and quit it while the second is still running, leaving its own browser open.
 
 ### Downloads
 

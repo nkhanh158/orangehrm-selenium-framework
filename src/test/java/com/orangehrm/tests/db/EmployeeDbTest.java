@@ -47,7 +47,7 @@ public class EmployeeDbTest extends PimBaseTest {
         createEmployeesAsAdmin(deleted, kept);
         assertEquals(database.countByLastName(marker), 2, "Rows of both employees before deleting");
 
-        String message = EmployeeListPage.open(driver).searchByName(marker).deleteEmployee(deleted.employeeId());
+        String message = EmployeeListPage.open(driver()).searchByName(marker).deleteEmployee(deleted.employeeId());
         assertEquals(message, "Successfully Deleted");
 
         assertEquals(database.findByEmployeeId(deleted.employeeId()), Optional.empty(),

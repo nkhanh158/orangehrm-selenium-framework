@@ -42,7 +42,7 @@ public class SidebarTest extends BaseTest {
 
         sidebar.clickMenuIcon("PIM");
 
-        EmployeeListPage pim = new EmployeeListPage(driver);
+        EmployeeListPage pim = new EmployeeListPage(driver());
         assertTrue(pim.isLoaded(), "The employee list should open");
         assertEquals(pim.header().getBreadcrumb(), List.of("PIM"));
     }

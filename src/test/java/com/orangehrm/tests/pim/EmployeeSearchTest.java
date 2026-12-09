@@ -26,7 +26,7 @@ public class EmployeeSearchTest extends PimBaseTest {
     public void shouldFindEmployeeBySelectedNameSuggestion() {
         Employee employee = TestDataFactory.randomEmployee();
         createEmployeesAsAdmin(employee);
-        EmployeeListPage list = EmployeeListPage.open(driver);
+        EmployeeListPage list = EmployeeListPage.open(driver());
 
         List<String> suggestions = list.employeeName().type(employee.lastName()).getSuggestions();
         assertEquals(suggestions, List.of(employee.fullName()), "Suggestions for the unique last name");
@@ -43,7 +43,7 @@ public class EmployeeSearchTest extends PimBaseTest {
         Employee employee = TestDataFactory.randomEmployee();
         createEmployeesAsAdmin(employee);
 
-        EmployeeListPage list = EmployeeListPage.open(driver).searchByEmployeeId(employee.employeeId());
+        EmployeeListPage list = EmployeeListPage.open(driver()).searchByEmployeeId(employee.employeeId());
 
         assertEquals(list.table().getColumnValues("Id"), List.of(employee.employeeId()));
     }

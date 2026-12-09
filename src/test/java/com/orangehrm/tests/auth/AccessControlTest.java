@@ -18,8 +18,8 @@ public class AccessControlTest extends BaseTest {
     @Test(groups = {"smoke", "regression"}, description = "AUTH-05: Direct access to an internal page without a session")
     @Severity(SeverityLevel.CRITICAL)
     public void shouldRedirectToLoginWhenOpeningInternalPageWithoutSession() {
-        EmployeeListPage.open(driver);
+        EmployeeListPage.open(driver());
 
-        assertTrue(new LoginPage(driver).isLoaded(), "Unauthenticated user should be redirected to the Login page");
+        assertTrue(new LoginPage(driver()).isLoaded(), "Unauthenticated user should be redirected to the Login page");
     }
 }

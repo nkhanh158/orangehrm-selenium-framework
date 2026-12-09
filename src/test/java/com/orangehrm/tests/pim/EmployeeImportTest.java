@@ -29,9 +29,9 @@ public class EmployeeImportTest extends BaseTest {
         deleteEmployeeAfterTest(employee.employeeId());
         loginAsAdmin();
 
-        assertEquals(new EmployeeFlow(driver).createEmployee(employee).getEmployee(), employee, "Saved names should be unchanged");
+        assertEquals(new EmployeeFlow(driver()).createEmployee(employee).getEmployee(), employee, "Saved names should be unchanged");
 
-        EmployeeListPage list = EmployeeListPage.open(driver).searchByEmployeeId(employee.employeeId());
+        EmployeeListPage list = EmployeeListPage.open(driver()).searchByEmployeeId(employee.employeeId());
         assertTrue(list.table().hasRowWithCell(employee.employeeId()), "Employee should be found by Employee Id");
     }
 

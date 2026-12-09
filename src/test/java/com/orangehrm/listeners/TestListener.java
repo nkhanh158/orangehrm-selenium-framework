@@ -1,6 +1,6 @@
 package com.orangehrm.listeners;
 
-import com.orangehrm.base.BaseTest;
+import com.orangehrm.driver.DriverManager;
 import com.orangehrm.failures.FailureClassification;
 import com.orangehrm.failures.FailureType;
 import com.orangehrm.failures.ServerErrors;
@@ -60,15 +60,16 @@ public class TestListener implements ITestListener, IInvokedMethodListener {
 
     /**
      * Runs right after the test method, while its browser is still open and before the retry decision and
-     * {@link #onTestFailure}. Evidence cannot be attached in onTestFailure: Allure's own listener may already have
-     * closed the test result by then.
+     * {@link #onTestFailure}, on the thread of the test, so {@link DriverManager} gives the browser of this test.
+     * Evidence cannot be attached in onTestFailure: Allure's own listener may already have closed the test result by
+     * then.
      */
     @Override
     public void afterInvocation(IInvokedMethod method, ITestResult result) {
         if (!method.isTestMethod() || result.getStatus() != ITestResult.FAILURE || result.getThrowable() == null) {
             return;
         }
-        WebDriver driver = result.getInstance() instanceof BaseTest test ? test.getDriver() : null;
+        WebDriver driver = DriverManager.currentDriver().orElse(null);
         FailureClassification.record(result.getThrowable(),
                 () -> driver == null ? List.of() : ServerErrors.seenBy(driver));
         if (driver != null) {

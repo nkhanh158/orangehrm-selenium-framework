@@ -26,11 +26,11 @@ public class LogoutTest extends BaseTest {
     public void shouldNotReturnToInternalPageWithBrowserBackAfterLogout() {
         loginAsAdmin().header().logout();
 
-        driver.navigate().back();
+        driver().navigate().back();
         // Back may show the page from the browser's back/forward cache without contacting the server.
         // Reloading makes the server decide whether the session is still valid.
-        driver.navigate().refresh();
+        driver().navigate().refresh();
 
-        assertTrue(new LoginPage(driver).isLoaded(), "Internal page should not be accessible after logout");
+        assertTrue(new LoginPage(driver()).isLoaded(), "Internal page should not be accessible after logout");
     }
 }

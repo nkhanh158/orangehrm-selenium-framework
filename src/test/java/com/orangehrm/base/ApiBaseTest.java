@@ -25,19 +25,23 @@ import java.util.Deque;
  * <p>
  * Test data is created and removed through the API where the UI is not under test. Cleanup therefore does not depend
  * on the browser: it works after the test has logged in as another user, and after the browser has crashed.
+ * <p>
+ * TestNG creates one instance per test class, and in a parallel run methods of the same class run at the same time on
+ * that instance. The state of a test is therefore kept per thread, not in fields: a test runs its setup, its body and
+ * its teardown on one thread.
  */
 @Listeners({TestListener.class, AllureResultsListener.class})
 public abstract class ApiBaseTest {
 
     private static final Logger LOG = LogManager.getLogger(ApiBaseTest.class);
 
-    private final Deque<Runnable> cleanupActions = new ArrayDeque<>();
-    private ApiClient adminApi;
+    private static final ThreadLocal<Deque<Runnable>> CLEANUP_ACTIONS = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<ApiClient> ADMIN_API = new ThreadLocal<>();
 
     @BeforeMethod(alwaysRun = true)
     public void startTest() {
-        cleanupActions.clear();
-        adminApi = null;
+        CLEANUP_ACTIONS.remove();
+        ADMIN_API.remove();
     }
 
     @AfterMethod(alwaysRun = true)
@@ -45,7 +49,8 @@ public abstract class ApiBaseTest {
         try {
             runCleanupActions();
         } finally {
-            adminApi = null;
+            CLEANUP_ACTIONS.remove();
+            ADMIN_API.remove();
             releaseResources();
         }
     }
@@ -60,10 +65,12 @@ public abstract class ApiBaseTest {
      * An API session as Admin, started on first use in a test. It is separate from the session of the browser.
      */
     protected ApiClient adminApi() {
-        if (adminApi == null) {
-            adminApi = AuthApi.login(ConfigReader.adminUsername(), ConfigReader.adminPassword());
+        ApiClient api = ADMIN_API.get();
+        if (api == null) {
+            api = AuthApi.login(ConfigReader.adminUsername(), ConfigReader.adminPassword());
+            ADMIN_API.set(api);
         }
-        return adminApi;
+        return api;
     }
 
     /**
@@ -99,10 +106,11 @@ public abstract class ApiBaseTest {
      * even when the test fails. A failing cleanup is reported but never hides the test result.
      */
     protected void cleanupAfterTest(Runnable action) {
-        cleanupActions.push(action);
+        CLEANUP_ACTIONS.get().push(action);
     }
 
-    private void runCleanupActions() {
+    private static void runCleanupActions() {
+        Deque<Runnable> cleanupActions = CLEANUP_ACTIONS.get();
         if (!cleanupActions.isEmpty()) {
             LOG.info("Cleanup: {} action(s)", cleanupActions.size());
         }

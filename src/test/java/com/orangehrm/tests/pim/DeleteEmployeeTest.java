@@ -27,7 +27,7 @@ public class DeleteEmployeeTest extends PimBaseTest {
         Employee other = TestDataFactory.randomEmployee(marker);
         createEmployeesAsAdmin(target, other);
 
-        EmployeeListPage list = EmployeeListPage.open(driver).searchByName(marker);
+        EmployeeListPage list = EmployeeListPage.open(driver()).searchByName(marker);
         assertEquals(list.table().getRowCount(), 2, "Both employees sharing the marker should be listed");
 
         String message = list.deleteEmployee(target.employeeId());
@@ -45,7 +45,7 @@ public class DeleteEmployeeTest extends PimBaseTest {
         Employee kept = TestDataFactory.randomEmployee(marker);
         createEmployeesAsAdmin(first, second, kept);
 
-        EmployeeListPage list = EmployeeListPage.open(driver).searchByName(marker);
+        EmployeeListPage list = EmployeeListPage.open(driver()).searchByName(marker);
         assertEquals(list.table().getRowCount(), 3, "All employees sharing the marker should be listed");
 
         String message = list.deleteSelectedEmployees(first.employeeId(), second.employeeId());

@@ -24,7 +24,7 @@ public class UserAccessTest extends AdminBaseTest {
     public void shouldRefuseLoginOfDisabledUser() {
         SystemUser user = createUserAsAdmin(UserRole.ESS, UserStatus.ENABLED);
 
-        SystemUsersPage users = SystemUsersPage.open(driver)
+        SystemUsersPage users = SystemUsersPage.open(driver())
                 .searchByUsername(user.username())
                 .editUser(user.username())
                 .selectStatus(UserStatus.DISABLED)
@@ -50,7 +50,7 @@ public class UserAccessTest extends AdminBaseTest {
 
         assertTrue(menu.contains("My Info"), "ESS menu should be loaded: " + menu);
         assertFalse(menu.contains("Admin"), "ESS menu should not offer Admin: " + menu);
-        assertEquals(SystemUsersPage.open(driver).getContentAlert(), "Credential Required",
+        assertEquals(SystemUsersPage.open(driver()).getContentAlert(), "Credential Required",
                 "Opening Admin by URL should be refused");
     }
 }

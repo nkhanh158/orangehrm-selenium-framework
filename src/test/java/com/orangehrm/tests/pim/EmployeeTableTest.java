@@ -31,7 +31,7 @@ public class EmployeeTableTest extends PimBaseTest {
         createEmployeesAsAdmin(FIRST_NAMES.stream()
                 .map(firstName -> new Employee(firstName, "", marker, TestDataFactory.uniqueEmployeeId()))
                 .toArray(Employee[]::new));
-        DataTableComponent table = EmployeeListPage.open(driver).searchByName(marker).table();
+        DataTableComponent table = EmployeeListPage.open(driver()).searchByName(marker).table();
 
         // Descending first: the list is already sorted ascending by name by default.
         table.sortBy(NAME_COLUMN, SortOrder.DESCENDING);
@@ -48,7 +48,7 @@ public class EmployeeTableTest extends PimBaseTest {
         loginAsAdmin();
         List<PageWalk> unstableWalks = new ArrayList<>();
         for (int attempt = 1; attempt <= MAX_PAGE_WALKS; attempt++) {
-            PageWalk walk = walkAllPages(EmployeeListPage.open(driver).table());
+            PageWalk walk = walkAllPages(EmployeeListPage.open(driver()).table());
             if (walk.totalAtStart() <= PAGE_SIZE) {
                 throw new SkipException("Needs more than " + PAGE_SIZE + " employees to have a second page, found "
                         + walk.totalAtStart());
