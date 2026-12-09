@@ -66,6 +66,15 @@ public final class ConfigReader {
     }
 
     /**
+     * The database of the application. Only local environments give access to it; {@code dbUser} and
+     * {@code dbPassword} are then required as well.
+     */
+    public static Optional<DatabaseConfig> database() {
+        return Optional.ofNullable(resolve("dbUrl"))
+                .map(url -> new DatabaseConfig(url, get("dbUser"), get("dbPassword")));
+    }
+
+    /**
      * Password strength rules configured in the application of this environment.
      */
     public static PasswordPolicy passwordPolicy() {

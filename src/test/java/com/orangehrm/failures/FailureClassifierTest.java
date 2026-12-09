@@ -1,6 +1,7 @@
 package com.orangehrm.failures;
 
 import com.orangehrm.api.ApiException;
+import com.orangehrm.db.DatabaseException;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import org.openqa.selenium.NoSuchElementException;
@@ -12,6 +13,8 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.net.ConnectException;
+import java.sql.SQLNonTransientConnectionException;
+import java.sql.SQLSyntaxErrorException;
 import java.util.List;
 
 import static org.testng.Assert.assertEquals;
@@ -59,6 +62,12 @@ public class FailureClassifierTest {
                 {new Failure("API server error", new ApiException(503, "Service Unavailable"),
                         FailureType.SERVER_ERROR)},
                 {new Failure("API rejected test data", new ApiException(422, "Invalid Parameter"),
+                        FailureType.TEST_DEFECT)},
+                {new Failure("Database not reachable", new DatabaseException("Query failed",
+                        new SQLNonTransientConnectionException("Socket fail to connect")),
+                        FailureType.BROWSER_OR_NETWORK)},
+                {new Failure("Database rejected query", new DatabaseException("Query failed",
+                        new SQLSyntaxErrorException("Unknown column")),
                         FailureType.TEST_DEFECT)},
         };
     }
