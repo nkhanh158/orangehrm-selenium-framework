@@ -39,7 +39,7 @@ public class AddEntitlementPage extends AuthenticatedPage {
 
     @Step("Open Leave > Entitlements > Add Entitlements")
     public static AddEntitlementPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new AddEntitlementPage(driver);
     }
 

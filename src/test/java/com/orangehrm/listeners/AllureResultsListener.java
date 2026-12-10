@@ -54,6 +54,7 @@ public class AllureResultsListener implements ISuiteListener {
         environment.setProperty("Base URL", ConfigReader.baseUrl());
         environment.setProperty("Browser", ConfigReader.browser().toString());
         environment.setProperty("Headless", String.valueOf(ConfigReader.headless()));
+        environment.setProperty("Run mode", ConfigReader.runMode().toString());
         environment.setProperty("Retry count", String.valueOf(ConfigReader.retryCount()));
         environment.setProperty("Suite", suite.getName());
         environment.setProperty("Java", System.getProperty("java.version"));

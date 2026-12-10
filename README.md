@@ -8,7 +8,7 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 
 - Java 17
 - Maven
-- Selenium WebDriver 4 (drivers resolved by Selenium Manager)
+- Selenium WebDriver 4 (drivers resolved by Selenium Manager), Selenium Grid 4 on Docker for remote browsers
 - TestNG
 - REST Assured for the application's REST API
 - JDBC with the MariaDB driver for the database of the local environments
@@ -21,7 +21,7 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 - JDK 17+
 - Maven 3.9+
 - Google Chrome, Mozilla Firefox or Microsoft Edge
-- Docker with Docker Compose, only for the local environments
+- Docker with Docker Compose, only for the local environments and Selenium Grid
 
 ## Getting Started
 
@@ -93,6 +93,8 @@ a browser), `db` (also in `regression`: tests that read the database, skipped on
 | `browser` | `chrome`, `firefox`, `edge` | `chrome` | `-Dbrowser=firefox` |
 | `headless` | `true`, `false` | `false` | `-Dheadless=true` |
 | `retryCount` | `0` or more | `1` | `-DretryCount=0` |
+| `runMode` | `local`, `remote` (Selenium Grid) | `local` | `-DrunMode=remote` |
+| `gridUrl` | URL of the Grid | the environment's Grid, else `http://localhost:4444` | `-DgridUrl=http://grid-host:4444` |
 
 ```bash
 # Run a single test class (overrides the suite file)
@@ -151,6 +153,45 @@ mvn clean test -Psmoke -DlogLevel=DEBUG
 ```
 
 Selenium (java.util.logging) and TestNG (SLF4J) log through Log4j as well, so all output follows `log4j2.xml`.
+
+## Selenium Grid
+
+`docker/docker-compose-grid.yml` adds Selenium Grid to a local environment: a hub, a Chrome node and a Firefox node,
+each running up to three browsers at a time. With `runMode=remote` every test asks the Grid for its browser instead
+of starting one on this machine:
+
+```bash
+docker compose --env-file docker/staging.env -f docker/docker-compose-app.yml -f docker/docker-compose-grid.yml up -d --wait
+mvn clean test -Pparallel -Denv=staging -DrunMode=remote -Dheadless=true
+mvn clean test -Pparallel -Denv=staging -DrunMode=remote -Dheadless=true -Dbrowser=firefox
+```
+
+The Grid UI shows the sessions of each node: http://localhost:4444 for `dev`, http://localhost:4445 for `staging`.
+
+![Selenium Grid UI during a parallel run](docs/images/selenium-grid.png)
+
+The Grid joins the Compose project of the environment, so its browsers are on the same Docker network as the
+application and open it at `gridBaseUrl` (`http://orangehrm`, the name of the service), while the tests and their
+API calls on this machine keep using `baseUrl`. Reaching the application through `host.docker.internal` instead was
+tried and dropped: every request then passed the port forwarding of Docker Desktop, which stalled now and then for
+over ten seconds under three browsers, and up to 14 tests per run had to be retried; over the shared network no test
+was.
+
+A browser on the Grid runs in a container, which changes a few more things:
+
+- **Links from the application**, such as the password reset link in an email, are rewritten from `baseUrl` to
+  `gridBaseUrl` before the browser opens them.
+- **Uploads.** A file the test types into a file input exists on this machine only, so the driver sends it to the
+  node first (`LocalFileDetector`).
+- **Downloads.** The browser saves them on the node. The Grid keeps them per session (managed downloads), and the
+  test's download folder fetches a file from there once the browser has finished saving it. Chrome and Edge treat
+  the application's address as secure: they hold a download over plain HTTP from any host other than `localhost`
+  until someone confirms it.
+- **Headless.** Browsers that are not headless share one virtual display on a node and take the focus from each
+  other, which closes dropdowns and date pickers in the middle of a test, so parallel runs on the Grid use
+  `-Dheadless=true`.
+- **Slots.** A browser that a test does not quit keeps its slot until the Grid closes the idle session after five
+  minutes; meanwhile fewer tests can run at the same time.
 
 ## API
 

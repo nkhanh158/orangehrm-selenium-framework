@@ -53,7 +53,7 @@ public class LeaveListPage extends AuthenticatedPage {
      */
     @Step("Open Leave > Leave List")
     public static LeaveListPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         LeaveListPage page = new LeaveListPage(driver);
         page.wait.until(d -> page.fromDate.get() != null && page.toDate.get() != null);
         return page;

@@ -4,10 +4,12 @@ import com.orangehrm.config.ConfigReader;
 import com.orangehrm.driver.DownloadDirectory;
 import com.orangehrm.driver.DriverFactory;
 import com.orangehrm.driver.DriverManager;
+import com.orangehrm.driver.RunMode;
 import com.orangehrm.pages.DashboardPage;
 import com.orangehrm.pages.LoginPage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.openqa.selenium.HasDownloads;
 import org.openqa.selenium.WebDriver;
 import org.testng.annotations.BeforeMethod;
 
@@ -26,9 +28,8 @@ public abstract class BaseTest extends ApiBaseTest {
     public void setUp() {
         DownloadDirectory downloads = DownloadDirectory.createUnique();
         DOWNLOADS.set(downloads);
-        DriverManager.setDriver(
-                DriverFactory.createDriver(ConfigReader.browser(), ConfigReader.headless(), downloads.path()));
-        driver().get(ConfigReader.baseUrl());
+        DriverManager.setDriver(startBrowser(downloads));
+        driver().get(ConfigReader.browserBaseUrl());
     }
 
     @Override
@@ -42,6 +43,19 @@ public abstract class BaseTest extends ApiBaseTest {
                 downloads.deleteIfEmpty();
             }
         }
+    }
+
+    /**
+     * Starts the browser where {@code runMode} says: on this machine, or on Selenium Grid.
+     */
+    private static WebDriver startBrowser(DownloadDirectory downloads) {
+        if (ConfigReader.runMode() == RunMode.LOCAL) {
+            return DriverFactory.createDriver(ConfigReader.browser(), ConfigReader.headless(), downloads.path());
+        }
+        WebDriver driver = DriverFactory.createRemoteDriver(ConfigReader.browser(), ConfigReader.headless(),
+                ConfigReader.gridUrl(), ConfigReader.browserBaseUrl());
+        downloads.receiveFrom((HasDownloads) driver);
+        return driver;
     }
 
     /**
@@ -71,7 +85,7 @@ public abstract class BaseTest extends ApiBaseTest {
      */
     protected DashboardPage startNewAdminSession() {
         LOG.info("End the current session and log in as Admin");
-        driver().get(ConfigReader.baseUrl() + LOGOUT_PATH);
+        driver().get(ConfigReader.browserBaseUrl() + LOGOUT_PATH);
         return loginAsAdmin();
     }
 
@@ -79,7 +93,7 @@ public abstract class BaseTest extends ApiBaseTest {
      * Ends the session of the browser so that the test can log in as another user.
      */
     protected LoginPage switchUser() {
-        driver().get(ConfigReader.baseUrl() + LOGOUT_PATH);
+        driver().get(ConfigReader.browserBaseUrl() + LOGOUT_PATH);
         return new LoginPage(driver());
     }
 }

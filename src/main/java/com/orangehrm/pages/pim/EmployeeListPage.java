@@ -34,7 +34,7 @@ public class EmployeeListPage extends AuthenticatedPage {
      */
     @Step("Open employee list")
     public static EmployeeListPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new EmployeeListPage(driver);
     }
 

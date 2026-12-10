@@ -45,7 +45,7 @@ public class SystemUsersPage extends AuthenticatedPage {
      */
     @Step("Open Admin > User Management")
     public static SystemUsersPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new SystemUsersPage(driver);
     }
 
