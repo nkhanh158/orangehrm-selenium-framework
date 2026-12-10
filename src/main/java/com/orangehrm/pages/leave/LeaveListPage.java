@@ -22,10 +22,14 @@ import java.util.stream.IntStream;
 /**
  * Leave > Leave List: leave of all employees that the user may see, filtered by dates, status and employee. The filter
  * starts with the current leave period and "Pending Approval".
+ * <p>
+ * Leave > My Leave shows the same table for the leave of the logged-in employee, without the employee filter; its
+ * filter starts with every status.
  */
 public class LeaveListPage extends AuthenticatedPage {
 
     private static final String PATH = "/web/index.php/leave/viewLeaveList";
+    private static final String MY_LEAVE_PATH = "/web/index.php/leave/viewMyLeaveList";
     // Leave of several days is shown as "2026-12-09 to 2026-12-10", leave of one day as its date.
     private static final String DATE_SEPARATOR = " to ";
 
@@ -47,13 +51,22 @@ public class LeaveListPage extends AuthenticatedPage {
                 By.cssSelector(".oxd-table-body"));
     }
 
+    @Step("Open Leave > Leave List")
+    public static LeaveListPage open(WebDriver driver) {
+        return openAt(driver, PATH);
+    }
+
+    @Step("Open Leave > My Leave")
+    public static LeaveListPage openMyLeave(WebDriver driver) {
+        return openAt(driver, MY_LEAVE_PATH);
+    }
+
     /**
      * Opens the page by URL and waits until the filter shows the current leave period, which the page asks the
      * server for after it has loaded. A date typed before that would be overwritten.
      */
-    @Step("Open Leave > Leave List")
-    public static LeaveListPage open(WebDriver driver) {
-        driver.get(ConfigReader.browserBaseUrl() + PATH);
+    private static LeaveListPage openAt(WebDriver driver, String path) {
+        driver.get(ConfigReader.browserBaseUrl() + path);
         LeaveListPage page = new LeaveListPage(driver);
         page.wait.until(d -> page.fromDate.get() != null && page.toDate.get() != null);
         return page;
