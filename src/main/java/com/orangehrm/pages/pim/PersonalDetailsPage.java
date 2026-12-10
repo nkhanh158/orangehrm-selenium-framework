@@ -91,6 +91,15 @@ public class PersonalDetailsPage extends AuthenticatedPage {
         return new ContactDetailsPage(driver).waitUntilLoaded();
     }
 
+    /**
+     * Opens the Job tab of the same employee.
+     */
+    @Step("Open Job")
+    public JobDetailsPage openJobDetails() {
+        click(By.xpath("//a[" + XPathUtils.hasClass("orangehrm-tabs-item") + "][normalize-space()='Job']"));
+        return new JobDetailsPage(driver).waitUntilLoaded();
+    }
+
     public boolean isLoaded() {
         return waitForUrlContains(URL_FRAGMENT) && isDisplayed(firstNameInput);
     }

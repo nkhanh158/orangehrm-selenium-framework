@@ -66,6 +66,16 @@ public class EmployeeApi {
     }
 
     /**
+     * The job title on the Job tab of the employee, if one is set.
+     */
+    @Step("Read the job title of employee {empNumber} through the API")
+    public Optional<String> getJobTitle(int empNumber) {
+        JobDetailsData data = ApiClient.dataOf(api.get(EMPLOYEES + "/" + empNumber + "/job-details"),
+                JobDetailsData.class);
+        return Optional.ofNullable(data.jobTitle()).map(JobTitle::title);
+    }
+
+    /**
      * Finds a current or past employee by the exact Employee Id. The search of the API also matches part of an id or
      * a name, so the results are checked again.
      */
@@ -107,5 +117,11 @@ public class EmployeeApi {
     }
 
     record Nationality(Integer id, String name) {
+    }
+
+    record JobDetailsData(JobTitle jobTitle) {
+    }
+
+    record JobTitle(Integer id, String title) {
     }
 }

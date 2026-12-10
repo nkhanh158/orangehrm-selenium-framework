@@ -220,6 +220,7 @@ and `_orangehrm` over HTTP, and answers as that user. A client gets a session in
 | Create an employee | `POST /pim/employees` | `firstName`, `middleName`, `lastName`, `employeeId` (at most 10 characters, unique) |
 | Read an employee | `GET /pim/employees/{empNumber}` | — |
 | Read Personal Details | `GET /pim/employees/{empNumber}/personal-details` | — |
+| Read job details | `GET /pim/employees/{empNumber}/job-details` | — |
 | Delete employees | `DELETE /pim/employees` | `{"ids": [empNumber, ...]}`; also deletes their users and leave |
 | Create a user | `POST /admin/users` | `username`, `password`, `status` (true: Enabled), `userRoleId` (1: Admin, 2: ESS), `empNumber` |
 | List users | `GET /admin/users` | `username`, `limit` |
@@ -227,6 +228,7 @@ and `_orangehrm` over HTTP, and answers as that user. A client gets a session in
 | Delete job titles | `DELETE /admin/job-titles` | `{"ids": [...]}` |
 | List locations | `GET /admin/locations` | `name` (also matches part of a name), `limit` |
 | Delete locations | `DELETE /admin/locations` | `{"ids": [...]}` |
+| List leave | `GET /leave/employees/leave-requests` | `empNumber`, `fromDate`, `toDate` (yyyy-MM-dd), `statuses[]` (-1: Rejected, 0: Cancelled, 1: Pending Approval, 2: Scheduled, 3: Taken), `includeEmployees` |
 
 Paths are relative to `/web/index.php/api/v2`. An employee is addressed by its `empNumber`, which the application
 assigns, not by the Employee Id shown in the UI. Answers:

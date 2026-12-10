@@ -547,3 +547,28 @@ skipped there.
 | 4 | Count the rows with the marker | 1 |
 
 OrangeHRM removes the row of a deleted employee; the table has no column that marks a row as deleted.
+
+## 11. End to end
+
+An end-to-end test follows a whole journey through several modules, every step in the UI as the users take it, to
+find steps that work alone but not together. Each step builds on the one before, so the test stops at the first step
+that fails.
+
+### E2E-01 – From hiring to approved leave
+
+| # | Step | Expected result |
+| --- | --- | --- |
+| 1 | As Admin, add a job title in **Admin > Job > Job Titles** | The job title is listed |
+| 2 | Add an employee in **PIM > Add Employee** | Personal Details show the saved names |
+| 3 | Open the **Job** tab, select the new job title and click **Save** | Toast "Successfully Updated" |
+| 4 | Add an ESS user for the employee in **Admin > User Management** | The user is listed with its role, employee and status |
+| 5 | Give the employee 5 days of CAN - Personal for the next working day, as in [Leave](#8-leave) | Entitlement saved |
+| 6 | Log in as the new user | The header shows the employee's name |
+| 7 | Apply for CAN - Personal on that day with a comment | Toast "Successfully Saved" |
+| 8 | Open **Leave > My Leave** and filter by that day | One row: "Pending Approval (1.00)" with the comment |
+| 9 | Log in as Admin; in **Leave List** filter by that day, Pending Approval and the employee, and click **Approve** | The row is listed before; toast "Successfully Updated" |
+| 10 | Log in as the employee and open **My Leave** for that day | The leave is "Scheduled (1.00)" |
+| 11 | Read the employee's job details and leave through the API | The new job title; one scheduled leave on that day with the comment |
+
+Deleting the employee afterwards also deletes the user, the entitlement and the leave; the job title is deleted
+after the employee.
