@@ -1,0 +1,45 @@
+# Selenium Grid next to a local environment: a hub with one Chrome node and one Firefox node, each running up to
+# three browsers at a time. It is added to the environment's Compose project, so the browsers share the
+# environment's network and open the application at http://orangehrm:
+#   docker compose --env-file docker/staging.env -f docker/docker-compose-app.yml -f docker/docker-compose-grid.yml up -d --wait
+#   mvn clean test -Pparallel -Denv=staging -DrunMode=remote
+# The Grid UI is published on GRID_PORT of the env file, on 127.0.0.1 only.
+#
+# The image version matches the Selenium version of the tests (pom.xml). Downloads are kept on the node, from where
+# the tests fetch them (managed downloads).
+
+x-node: &node
+  # The hub reports healthy only once nodes have registered, so the nodes wait for it to start, not to be healthy.
+  depends_on:
+    - selenium-hub
+  shm_size: 2gb
+
+x-node-environment: &node-environment
+  SE_EVENT_BUS_HOST: selenium-hub
+  SE_NODE_MAX_SESSIONS: 3
+  SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+  SE_NODE_ENABLE_MANAGED_DOWNLOADS: "true"
+
+services:
+  selenium-hub:
+    image: selenium/hub:4.52.0-20261101
+    ports:
+      - "127.0.0.1:${GRID_PORT}:4444"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+
+  chrome:
+    <<: *node
+    image: selenium/node-chrome:4.52.0-20261101
+    environment:
+      <<: *node-environment
+
+  firefox:
+    <<: *node
+    image: selenium/node-firefox:4.52.0-20261101
+    environment:
+      <<: *node-environment
