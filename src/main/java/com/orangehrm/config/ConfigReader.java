@@ -1,12 +1,16 @@
 package com.orangehrm.config;
 
 import com.orangehrm.driver.BrowserType;
+import com.orangehrm.driver.RunMode;
 import com.orangehrm.models.PasswordPolicy;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
@@ -45,6 +49,40 @@ public final class ConfigReader {
 
     public static boolean headless() {
         return getBoolean("headless", FrameworkConstants.DEFAULT_HEADLESS);
+    }
+
+    public static RunMode runMode() {
+        String value = resolve("runMode");
+        return value != null ? RunMode.from(value) : FrameworkConstants.DEFAULT_RUN_MODE;
+    }
+
+    /**
+     * The Selenium Grid that starts the browsers when {@link #runMode()} is remote.
+     */
+    public static URL gridUrl() {
+        String value = get("gridUrl", FrameworkConstants.DEFAULT_GRID_URL);
+        try {
+            return URI.create(value).toURL();
+        } catch (IllegalArgumentException | MalformedURLException e) {
+            throw new IllegalStateException("Config 'gridUrl' must be a URL but was '" + value + "'.", e);
+        }
+    }
+
+    /**
+     * Address of the application for the browser. A browser on Selenium Grid runs in a container, where
+     * {@code localhost} is the container itself, so it uses {@code gridBaseUrl} where the environment sets one.
+     * Tests and API calls on this machine use {@link #baseUrl()}.
+     */
+    public static String browserBaseUrl() {
+        return runMode() == RunMode.REMOTE ? get("gridBaseUrl", baseUrl()) : baseUrl();
+    }
+
+    /**
+     * Turns an address of the application, such as a link in an email, into the address the browser can open.
+     */
+    public static String toBrowserUrl(String url) {
+        String baseUrl = baseUrl();
+        return url.startsWith(baseUrl) ? browserBaseUrl() + url.substring(baseUrl.length()) : url;
     }
 
     /**

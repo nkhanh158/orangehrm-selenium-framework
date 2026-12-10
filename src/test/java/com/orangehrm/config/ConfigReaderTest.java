@@ -1,5 +1,6 @@
 package com.orangehrm.config;
 
+import com.orangehrm.driver.RunMode;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import org.testng.annotations.AfterMethod;
@@ -19,7 +20,8 @@ import static org.testng.Assert.assertTrue;
 @Test(groups = {"framework", "serial"})
 public class ConfigReaderTest {
 
-    private static final List<String> OVERRIDDEN_KEYS = List.of("timeout", "retryCount");
+    private static final List<String> OVERRIDDEN_KEYS =
+            List.of("timeout", "retryCount", "runMode", "gridUrl", "gridBaseUrl");
 
     private final Map<String, String> originalValues = new HashMap<>();
 
@@ -67,6 +69,35 @@ public class ConfigReaderTest {
     public void shouldRejectNegativeRetryCount() {
         System.setProperty("retryCount", "-1");
         assertThrows(IllegalStateException.class, ConfigReader::retryCount);
+    }
+
+    @Test
+    public void shouldOpenApplicationAtGridBaseUrlOnlyInRemoteMode() {
+        System.setProperty("gridBaseUrl", "http://grid-host:8081");
+        String resetLink = ConfigReader.baseUrl() + "/web/index.php/auth/resetPassword/token";
+
+        System.setProperty("runMode", "local");
+        assertEquals(ConfigReader.browserBaseUrl(), ConfigReader.baseUrl());
+        assertEquals(ConfigReader.toBrowserUrl(resetLink), resetLink);
+
+        System.setProperty("runMode", "Remote");
+        assertEquals(ConfigReader.runMode(), RunMode.REMOTE);
+        assertEquals(ConfigReader.browserBaseUrl(), "http://grid-host:8081");
+        assertEquals(ConfigReader.toBrowserUrl(resetLink),
+                "http://grid-host:8081/web/index.php/auth/resetPassword/token");
+        assertEquals(ConfigReader.toBrowserUrl("https://example.com/page"), "https://example.com/page",
+                "Addresses outside the application should stay unchanged");
+    }
+
+    @Test
+    public void shouldRejectGridUrlThatIsNotUrl() {
+        System.setProperty("gridUrl", "localhost:4444");
+        assertThrows(IllegalStateException.class, ConfigReader::gridUrl);
+    }
+
+    @Test
+    public void shouldRejectUnknownRunMode() {
+        assertThrows(IllegalArgumentException.class, () -> RunMode.from("cloud"));
     }
 
     @Test

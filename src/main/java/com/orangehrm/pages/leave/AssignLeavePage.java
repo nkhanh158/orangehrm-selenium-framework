@@ -24,7 +24,7 @@ public class AssignLeavePage extends LeaveFormPage {
 
     @Step("Open Leave > Assign Leave")
     public static AssignLeavePage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new AssignLeavePage(driver);
     }
 

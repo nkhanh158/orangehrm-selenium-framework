@@ -19,7 +19,7 @@ public class ApplyLeavePage extends LeaveFormPage {
 
     @Step("Open Leave > Apply")
     public static ApplyLeavePage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new ApplyLeavePage(driver);
     }
 

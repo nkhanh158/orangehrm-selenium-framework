@@ -35,7 +35,7 @@ public class HolidaysPage extends AuthenticatedPage {
 
     @Step("Open Leave > Configure > Holidays")
     public static HolidaysPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new HolidaysPage(driver);
     }
 

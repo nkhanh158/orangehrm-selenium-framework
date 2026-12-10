@@ -56,7 +56,7 @@ public class ForgotPasswordTest extends BaseTest {
         String resetLink = email.findLink(ConfigReader.baseUrl() + RESET_LINK_PATH)
                 .orElseThrow(() -> new AssertionError("Reset email should contain a link to " + RESET_LINK_PATH));
 
-        ResetPasswordPage reset = ResetPasswordPage.open(driver(), resetLink);
+        ResetPasswordPage reset = ResetPasswordPage.open(driver(), ConfigReader.toBrowserUrl(resetLink));
 
         assertTrue(reset.isLoaded(), "Reset link should open the page to set a new password");
         assertEquals(reset.getUsername(), username, "Reset page should be for the user who requested it");

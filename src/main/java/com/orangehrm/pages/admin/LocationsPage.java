@@ -37,7 +37,7 @@ public class LocationsPage extends AuthenticatedPage {
      */
     @Step("Open Admin > Organization > Locations")
     public static LocationsPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new LocationsPage(driver);
     }
 

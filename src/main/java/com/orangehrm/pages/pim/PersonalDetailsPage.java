@@ -60,7 +60,7 @@ public class PersonalDetailsPage extends AuthenticatedPage {
      */
     @Step("Open Personal Details of employee {empNumber}")
     public static PersonalDetailsPage open(WebDriver driver, int empNumber) {
-        driver.get(ConfigReader.baseUrl() + PATH + empNumber);
+        driver.get(ConfigReader.browserBaseUrl() + PATH + empNumber);
         return new PersonalDetailsPage(driver);
     }
 

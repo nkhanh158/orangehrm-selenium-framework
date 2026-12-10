@@ -35,7 +35,7 @@ public class JobTitlesPage extends AuthenticatedPage {
      */
     @Step("Open Admin > Job > Job Titles")
     public static JobTitlesPage open(WebDriver driver) {
-        driver.get(ConfigReader.baseUrl() + PATH);
+        driver.get(ConfigReader.browserBaseUrl() + PATH);
         return new JobTitlesPage(driver);
     }
 
