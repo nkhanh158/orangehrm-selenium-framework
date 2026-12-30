@@ -2,6 +2,8 @@
 # Every night, the full suite in parallel against OrangeHRM started in Docker on the runner, with the browsers on
 # Selenium Grid; that environment also has the database and the mail catcher, so no test is skipped.
 # Any combination can be run by hand from the Actions tab.
+# Runs of the full suite on main publish one Allure report for both browsers to GitHub Pages, with the history of the
+# earlier reports.
 #
 # No secrets are needed: the demo publishes its credentials, and those of the Docker environment protect throwaway
 # data only. Configuration keys can also be set as environment variables, e.g. ADMIN_PASSWORD from a secret.
@@ -37,6 +39,10 @@ on:
 permissions:
   contents: read
 
+env:
+  SUITE: ${{ github.event_name == 'schedule' && 'parallel' || inputs.suite || 'smoke' }}
+  TEST_ENV: ${{ github.event_name == 'schedule' && 'staging' || inputs.environment || 'demo' }}
+
 # A new push to a pull request replaces the run of the previous push; other runs are never cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
@@ -52,8 +58,6 @@ jobs:
       matrix:
         browser: ${{ fromJSON((inputs.browser == 'chrome' && '["chrome"]') || (inputs.browser == 'firefox' && '["firefox"]') || '["chrome","firefox"]') }}
     env:
-      SUITE: ${{ github.event_name == 'schedule' && 'parallel' || inputs.suite || 'smoke' }}
-      TEST_ENV: ${{ github.event_name == 'schedule' && 'staging' || inputs.environment || 'demo' }}
       COMPOSE: docker compose --env-file docker/staging.env -f docker/docker-compose-app.yml -f docker/docker-compose-grid.yml
 
     steps:
@@ -95,3 +99,92 @@ jobs:
             logs
           if-no-files-found: ignore
           retention-days: 14
+
+  # Only runs of the full suite on main are published, so the report and its trend always show the whole suite.
+  report:
+    name: Publish Allure report
+    needs: test
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite != 'smoke'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Download test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          path: artifacts
+
+      - name: Collect results and history
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          results=target/allure-results
+          mkdir -p "$results/history"
+          for dir in artifacts/*/target/allure-results; do
+            cp -r "$dir/." "$results/"
+          done
+          # Each browser wrote its own environment.properties; list every browser in the one that is kept.
+          browsers=$(find artifacts -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sed 's/.*-//' | sort | paste -sd, -)
+          sed -i "s/^Browser=.*/Browser=$browsers/" "$results/environment.properties"
+          # The trend charts are built from the history of the report published before; there is none the first time.
+          for file in history.json history-trend.json duration-trend.json categories-trend.json retry-trend.json; do
+            curl -fsL "$PAGES_URL/history/$file" -o "$results/history/$file" || rm -f "$results/history/$file"
+          done
+          cat > "$results/executor.json" <<EOF
+          {
+            "name": "GitHub Actions",
+            "type": "github",
+            "buildOrder": $RUN_NUMBER,
+            "buildName": "CI #$RUN_NUMBER ($SUITE on $TEST_ENV)",
+            "buildUrl": "$RUN_URL",
+            "reportName": "OrangeHRM Selenium Framework",
+            "reportUrl": "$PAGES_URL"
+          }
+          EOF
+
+      # The Allure command line itself, in the version of pom.xml: allure:report of the Maven plugin would replace
+      # executor.json with its own.
+      - name: Build the report
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=allure-commandline.version -DforceStdout)
+          mvn -B -ntp -q dependency:copy -Dartifact="io.qameta.allure:allure-commandline:$version:zip" -DoutputDirectory=target
+          unzip -q "target/allure-commandline-$version.zip" -d target
+          "target/allure-$version/bin/allure" generate target/allure-results -o target/allure-report
+
+      - name: Upload the report
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/allure-report
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
