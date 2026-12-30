@@ -1,0 +1,97 @@
+# Smoke tests on the public demo for every push and pull request to main, in Chrome and Firefox.
+# Every night, the full suite in parallel against OrangeHRM started in Docker on the runner, with the browsers on
+# Selenium Grid; that environment also has the database and the mail catcher, so no test is skipped.
+# Any combination can be run by hand from the Actions tab.
+#
+# No secrets are needed: the demo publishes its credentials, and those of the Docker environment protect throwaway
+# data only. Configuration keys can also be set as environment variables, e.g. ADMIN_PASSWORD from a secret.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # 02:00 in Vietnam (UTC+7)
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite (Maven profile)
+        type: choice
+        options: [smoke, regression, parallel]
+        default: smoke
+      environment:
+        description: "demo: the public demo; staging: OrangeHRM in Docker on the runner, browsers on Selenium Grid"
+        type: choice
+        options: [demo, staging]
+        default: demo
+      browser:
+        description: Browser
+        type: choice
+        options: [both, chrome, firefox]
+        default: both
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run of the previous push; other runs are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: ${{ github.event_name == 'schedule' && 'parallel' || inputs.suite || 'smoke' }} on ${{ github.event_name == 'schedule' && 'staging' || inputs.environment || 'demo' }} (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON((inputs.browser == 'chrome' && '["chrome"]') || (inputs.browser == 'firefox' && '["firefox"]') || '["chrome","firefox"]') }}
+    env:
+      SUITE: ${{ github.event_name == 'schedule' && 'parallel' || inputs.suite || 'smoke' }}
+      TEST_ENV: ${{ github.event_name == 'schedule' && 'staging' || inputs.environment || 'demo' }}
+      COMPOSE: docker compose --env-file docker/staging.env -f docker/docker-compose-app.yml -f docker/docker-compose-grid.yml
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Start OrangeHRM and Selenium Grid
+        if: env.TEST_ENV == 'staging'
+        run: $COMPOSE up -d --wait --wait-timeout 600
+
+      - name: Run tests
+        run: |
+          run_mode=local
+          if [ "$TEST_ENV" = staging ]; then run_mode=remote; fi
+          mvn -B -ntp clean test -P"$SUITE" -Denv="$TEST_ENV" -Dbrowser=${{ matrix.browser }} -Dheadless=true -DrunMode="$run_mode"
+
+      - name: Show OrangeHRM logs
+        if: failure() && env.TEST_ENV == 'staging'
+        run: |
+          $COMPOSE ps
+          $COMPOSE logs --tail 200 orangehrm
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-${{ env.SUITE }}-${{ env.TEST_ENV }}-${{ matrix.browser }}
+          path: |
+            target/allure-results
+            target/screenshots
+            target/surefire-reports
+            logs
+          if-no-files-found: ignore
+          retention-days: 14
