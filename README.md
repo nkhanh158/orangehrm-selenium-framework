@@ -1,5 +1,7 @@
 # OrangeHRM Selenium Framework
 
+[![CI](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml)
+
 Test automation framework for [OrangeHRM Open Source](https://opensource-demo.orangehrmlive.com) built with Selenium WebDriver 4, TestNG and Maven.
 
 > Work in progress.
@@ -192,6 +194,25 @@ A browser on the Grid runs in a container, which changes a few more things:
   `-Dheadless=true`.
 - **Slots.** A browser that a test does not quit keeps its slot until the Grid closes the idle session after five
   minutes; meanwhile fewer tests can run at the same time.
+
+## Continuous Integration
+
+GitHub Actions runs the tests ([.github/workflows/ci.yml](.github/workflows/ci.yml)) in Chrome and Firefox, one job
+per browser, headless:
+
+| When | Suite | Environment |
+| --- | --- | --- |
+| Every push and pull request to `main` | `smoke` | `demo` |
+| Every night at 02:00 (UTC+7) | `parallel`, every test | `staging`, started on the runner with Docker Compose, browsers on Selenium Grid |
+| By hand: **Actions > CI > Run workflow** | `smoke`, `regression` or `parallel` | `demo` or `staging` |
+
+On the runner the `staging` environment has its database and mail catcher too, so the nightly run includes the tests
+that the demo skips. Each job keeps the Allure results, screenshots, Surefire reports and logs as an artifact for 14
+days, also when tests fail. A new push to a pull request cancels the run of the previous one.
+
+No secrets are needed: the demo publishes its credentials, and those of the Docker environment protect throwaway data
+only. Any configuration key can be set as an environment variable instead, e.g. `ADMIN_PASSWORD` from a GitHub
+secret.
 
 ## API
 
