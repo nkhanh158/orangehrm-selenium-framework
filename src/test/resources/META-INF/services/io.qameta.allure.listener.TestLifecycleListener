@@ -1,1 +1,2 @@
 com.orangehrm.listeners.RetriedAttemptListener
+com.orangehrm.listeners.BrowserParameterListener

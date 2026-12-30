@@ -1,6 +1,7 @@
 # OrangeHRM Selenium Framework
 
 [![CI](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml)
+[![Allure Report](https://img.shields.io/badge/Allure-latest%20report-orange)](https://nkhanh158.github.io/orangehrm-selenium-framework/)
 
 Test automation framework for [OrangeHRM Open Source](https://opensource-demo.orangehrmlive.com) built with Selenium WebDriver 4, TestNG and Maven.
 
@@ -123,6 +124,8 @@ The report groups tests by feature and story, shows each test as a tree of steps
 lists the environment the tests ran in. A failed UI test has a screenshot, its URL and the page source attached.
 Screenshots are also saved to `target/screenshots/`.
 
+The report of the latest run of the full suite on `main` is online, see [Continuous Integration](#continuous-integration).
+
 ### Retries and failure types
 
 Every failure gets a first guess at its cause, shown on the Categories page of the report and in the log:
@@ -209,6 +212,12 @@ per browser, headless:
 On the runner the `staging` environment has its database and mail catcher too, so the nightly run includes the tests
 that the demo skips. Each job keeps the Allure results, screenshots, Surefire reports and logs as an artifact for 14
 days, also when tests fail. A new push to a pull request cancels the run of the previous one.
+
+Runs of the full suite on `main` (nightly, or `regression` and `parallel` by hand) publish one Allure report for both
+browsers to GitHub Pages: **[https://nkhanh158.github.io/orangehrm-selenium-framework/](https://nkhanh158.github.io/orangehrm-selenium-framework/)**. A test appears once per browser, with the browser as
+a parameter. Before building the report, the job downloads the `history` folder of the report published before, so
+the trend charts span the published runs; the Executors widget links to the run that built the report. Smoke runs are
+not published, so the trend always compares runs of the whole suite.
 
 No secrets are needed: the demo publishes its credentials, and those of the Docker environment protect throwaway data
 only. Any configuration key can be set as an environment variable instead, e.g. `ADMIN_PASSWORD` from a GitHub
