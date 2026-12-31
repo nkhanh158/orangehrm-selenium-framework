@@ -1,0 +1,87 @@
+@startuml architecture
+!theme plain
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam nodesep 25
+skinparam ranksep 45
+skinparam ArrowColor #555555
+skinparam packageStyle rectangle
+skinparam rectangle {
+  BorderColor #666666
+}
+skinparam package {
+  BorderColor #888888
+  FontStyle bold
+}
+
+title OrangeHRM Selenium Framework - layers
+
+package "Tests  (src/test/java)" as tests #E3F2FD {
+  rectangle "UI tests\n<size:11>auth · pim · admin · leave · myinfo · dashboard · e2e</size>" as uiTests
+  rectangle "API and DB tests\n<size:11>api · db</size>" as apiTests
+  rectangle "BaseTest / ApiBaseTest\n<size:11>browser per thread, cleanup through the API</size>" as baseTests
+  rectangle "Listeners\n<size:11>screenshots · retries · failure types · Allure</size>" as listeners
+}
+
+package "Flows" as flows #E8F5E9 {
+  rectangle "EmployeeFlow · JobTitleFlow · LeaveFlow\n<size:11>steps that span several pages</size>" as flowClasses
+}
+
+package "Pages and components" as pages #FFF8E1 {
+  rectangle "Page objects\n<size:11>LoginPage · EmployeeListPage · LeaveListPage …</size>" as pageObjects
+  rectangle "Components\n<size:11>DataTable · DatePicker · Dropdown · Toast …</size>" as components
+  rectangle "BasePage\n<size:11>explicit waits, retries on stale elements</size>" as basePage
+}
+
+package "Clients" as clients #F3E5F5 {
+  rectangle "api\n<size:11>REST Assured</size>" as api
+  rectangle "db\n<size:11>JDBC, read-only</size>" as db
+  rectangle "mail\n<size:11>Mailpit API</size>" as mail
+}
+
+package "Core" as core #ECEFF1 {
+  rectangle "driver\n<size:11>DriverFactory · DriverManager (ThreadLocal)</size>" as driver
+  rectangle "config\n<size:11>ConfigReader · env properties</size>" as config
+  rectangle "data · models · utils\n<size:11>Datafaker · JSON · Excel</size>" as data
+}
+
+package "System under test" as sut #FFEBEE {
+  rectangle "OrangeHRM 5\n<size:11>demo · dev · staging</size>" as app
+  rectangle "REST API\n<size:11>/api/v2</size>" as rest
+  rectangle "MariaDB" as mariadb
+  rectangle "Mailpit" as mailpit
+}
+
+rectangle "Browser\n<size:11>local, or Selenium Grid</size>" as browser
+rectangle "Allure report · Log4j2 logs" as report
+
+uiTests --> flowClasses
+uiTests --> pageObjects
+flowClasses --> pageObjects
+pageObjects --> components
+pageObjects --> basePage
+components --> basePage
+
+uiTests --> api : test data
+apiTests --> api
+apiTests --> db
+uiTests --> mail
+
+baseTests --> driver
+basePage --> driver
+driver --> browser
+browser --> app
+
+api --> rest
+db --> mariadb
+mail --> mailpit
+
+listeners --> report
+
+config -[hidden]right- data
+note bottom of config
+  Every layer reads its settings here
+end note
+@enduml
