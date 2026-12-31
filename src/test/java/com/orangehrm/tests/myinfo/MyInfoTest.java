@@ -53,8 +53,8 @@ public class MyInfoTest extends AdminBaseTest {
     }
 
     /**
-     * The format is checked when the form is saved, and from then on while typing. The page is reloaded before each
-     * address, so that every message comes from saving that address and not from an earlier one.
+     * The page is reloaded before each address, so that every message comes from that address and not from an earlier
+     * one.
      */
     @Test(groups = "regression", description = "INFO-02: Contact Details reject a work email in the wrong format")
     @Story("Contact details")
@@ -63,8 +63,8 @@ public class MyInfoTest extends AdminBaseTest {
 
         SoftAssert softly = new SoftAssert();
         for (String email : INVALID_EMAILS) {
-            contactDetails.reload().enterWorkEmail(email).saveExpectingErrors();
-            softly.assertEquals(contactDetails.awaitError(WORK_EMAIL, EMAIL_FORMAT_MESSAGE), EMAIL_FORMAT_MESSAGE,
+            contactDetails.reload().enterWorkEmail(email);
+            softly.assertEquals(contactDetails.saveExpectingError(WORK_EMAIL, EMAIL_FORMAT_MESSAGE), EMAIL_FORMAT_MESSAGE,
                     "Message for '" + email + "'");
         }
         softly.assertEquals(contactDetails.reload().getWorkEmail(), "", "No address should have been saved");

@@ -6,8 +6,9 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
 /**
- * Contact Details tab of an employee, also reached through My Info. The email addresses are checked only when the form
- * is saved; after that, every change is checked as it is typed.
+ * Contact Details tab of an employee, also reached through My Info. The email addresses are checked as they are typed
+ * and when the form is saved. Right after the page loads, it checks the stored addresses for about half a second: Save
+ * does nothing in that time, and the result of that check clears a message shown while typing.
  */
 public class ContactDetailsPage extends AuthenticatedPage {
 
@@ -50,20 +51,12 @@ public class ContactDetailsPage extends AuthenticatedPage {
     }
 
     /**
-     * Clicks Save when validation is expected to stop the form from being saved.
+     * Clicks Save until the field with the given label shows {@code expected}, and returns the message shown, which is
+     * empty if the field never shows it. The form is not saved while the message is shown.
      */
-    @Step("Save, expecting validation errors")
-    public ContactDetailsPage saveExpectingErrors() {
-        click(saveButton);
-        return this;
-    }
-
-    /**
-     * Waits until the field with the given label shows {@code expected} and returns the message shown, which is empty
-     * if the field shows none.
-     */
-    public String awaitError(String label, String expected) {
-        return awaitFieldError(label, expected);
+    @Step("Save, expecting '{expected}' under {label}")
+    public String saveExpectingError(String label, String expected) {
+        return clickUntilFieldError(saveButton, label, expected);
     }
 
     public boolean isOpen() {

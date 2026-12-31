@@ -17,6 +17,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Common UI actions. Every action waits explicitly for the element state it needs;
@@ -26,6 +27,8 @@ public abstract class BasePage {
 
     private static final By LOADERS = By.cssSelector(".oxd-loading-spinner, .oxd-form-loader");
     private static final By VALIDATION_ERRORS = By.cssSelector(".oxd-input-field-error-message");
+    // OrangeHRM checks some fields, such as email addresses, half a second after their last change.
+    private static final Duration RECHECK_INTERVAL = Duration.ofSeconds(1);
 
     // Named after the concrete page or component, e.g. "LoginPage".
     protected final Logger log = LogManager.getLogger(getClass());
@@ -128,6 +131,35 @@ public abstract class BasePage {
         By error = errorByLabel(label);
         try {
             wait.until(driver -> expected.equals(currentText(error)));
+        } catch (TimeoutException e) {
+            log.debug("'{}' did not show '{}'", label, expected);
+        }
+        return currentText(error);
+    }
+
+    /**
+     * Clicks {@code button} until the field shows {@code expected}, then returns the message shown, which is empty if
+     * the field never shows it. A form ignores the click while a field is still being checked, and a check that ends
+     * late can clear a message that a later keystroke showed. Each check of the message waits
+     * {@link #RECHECK_INTERVAL} after a click, which is longer than the form takes to check a field.
+     */
+    protected String clickUntilFieldError(By button, String label, String expected) {
+        By error = errorByLabel(label);
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(ConfigReader.timeoutSeconds()), RECHECK_INTERVAL)
+                    .until(new Function<WebDriver, Boolean>() {
+                        private boolean clicked;
+
+                        @Override
+                        public Boolean apply(WebDriver driver) {
+                            if (clicked && expected.equals(currentText(error))) {
+                                return true;
+                            }
+                            click(button);
+                            clicked = true;
+                            return false;
+                        }
+                    });
         } catch (TimeoutException e) {
             log.debug("'{}' did not show '{}'", label, expected);
         }
