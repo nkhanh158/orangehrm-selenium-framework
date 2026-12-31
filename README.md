@@ -3,9 +3,42 @@
 [![CI](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml)
 [![Allure Report](https://img.shields.io/badge/Allure-latest%20report-orange)](https://nkhanh158.github.io/orangehrm-selenium-framework/)
 
-Test automation framework for [OrangeHRM Open Source](https://opensource-demo.orangehrmlive.com) built with Selenium WebDriver 4, TestNG and Maven.
+Test automation framework for [OrangeHRM Open Source](https://opensource-demo.orangehrmlive.com), the HR system, built
+with Selenium WebDriver 4, TestNG and Maven. It tests the main journeys of an HR team: logging in, managing employees,
+users, job titles and locations, editing one's own details, and applying for and approving leave.
 
-> Work in progress.
+**137 tests**: 60 UI tests, 8 API tests and 2 database tests of the application, and 67 tests of the framework itself.
+They follow [48 documented manual test cases](docs/test-cases.md) and run:
+
+- on the public demo, or on a local OrangeHRM in Docker with its own database and mail catcher;
+- in Chrome, Firefox or Edge, on this machine or on Selenium Grid, three tests at a time;
+- on every push in GitHub Actions, and every night with the whole suite, which publishes an
+  [online Allure report](https://nkhanh158.github.io/orangehrm-selenium-framework/).
+
+Highlights:
+
+- Page Object Model with reusable components, explicit waits only, no `Thread.sleep()`.
+- Test data created and deleted through the application's REST API; results cross-checked through the API and the
+  database.
+- Failures classified as environment, product or test problems; only the first kind is retried, and retries stay
+  visible in the report.
+- Every failed UI test has a screenshot, its URL and the page source in the report.
+
+## Contents
+
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites) and [Getting Started](#getting-started)
+- [Environments](#environments)
+- [Running Tests](#running-tests)
+- [Selenium Grid](#selenium-grid)
+- [Continuous Integration](#continuous-integration)
+- [API](#api) and [Database](#database)
+- [Design Decisions](#design-decisions)
+- [Defects Found](#defects-found)
+- [Test Cases](#test-cases)
+- [Roadmap](#roadmap)
 
 ## Tech Stack
 
@@ -18,6 +51,59 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 - Log4j 2
 - Allure Report 2
 - Datafaker, Jackson and Apache POI for test data
+- Docker Compose for the local OrangeHRM, MariaDB, Mailpit and Selenium Grid
+- GitHub Actions and GitHub Pages
+
+## Architecture
+
+![Layers of the framework](docs/images/architecture.svg)
+
+Source of the diagram: [docs/architecture.puml](docs/architecture.puml) (PlantUML).
+
+Each layer only calls the layers below it:
+
+- **Tests** state what is checked. They hold no locators and talk to the browser only through pages and flows.
+  `BaseTest` starts a browser for each test and quits it afterwards; `ApiBaseTest` deletes through the API whatever
+  the test has created, also when it fails. Listeners attach the evidence of a failure, classify it and decide on a
+  retry.
+- **Flows** chain several pages into one business step, such as giving an employee leave entitlement.
+- **Pages and components** are the only classes that know locators. A component (table, date picker, dropdown,
+  toast) is written once and used by every page that shows it. `BasePage` waits explicitly for every action.
+- **Clients** reach the application without a browser: the REST API (REST Assured), the database (JDBC, read-only)
+  and the mail catcher (Mailpit).
+- **Core**: the driver factory and the per-thread driver, the configuration of each environment, test data and the
+  models shared by pages, clients and tests.
+
+## Project Structure
+
+```text
+.github/workflows/ci.yml        CI: smoke on every push, nightly full suite, Allure report to GitHub Pages
+docker/                         local OrangeHRM, MariaDB and Mailpit; Selenium Grid
+docs/                           manual test cases, architecture diagram, images
+src/main/java/com/orangehrm/
+  api/                          REST API clients
+  base/                         BasePage, AuthenticatedPage
+  components/                   table, date picker, dropdown, toast, menus ...
+  config/                       ConfigReader, environments
+  data/                         test data factory, JSON and Excel readers, leave calendar
+  db/                           read-only database access
+  driver/                       DriverFactory, DriverManager (ThreadLocal), downloads
+  flows/                        steps across several pages
+  mail/                         Mailpit client
+  models/                       records shared by pages, clients and tests
+  pages/                        page objects: login, dashboard, admin/, pim/, leave/
+  utils/                        screenshots, waits, XPath helpers
+src/test/java/com/orangehrm/
+  base/                         BaseTest, ApiBaseTest
+  failures/                     failure classification
+  listeners/                    screenshots, retries, step logging, Allure
+  tests/                        auth, pim, admin, myinfo, leave, dashboard, api, db, e2e
+  ...                           tests of the framework itself (config, data, driver ...)
+src/test/resources/
+  config/                       demo, dev and staging properties
+  testdata/                     JSON, Excel and files to upload
+  testng-*.xml                  smoke, regression and parallel suites
+```
 
 ## Prerequisites
 
@@ -28,11 +114,16 @@ Test automation framework for [OrangeHRM Open Source](https://opensource-demo.or
 
 ## Getting Started
 
+Run the smoke suite on the public demo (about 3½ minutes) and open its report:
+
 ```bash
 git clone https://github.com/nkhanh158/orangehrm-selenium-framework.git
 cd orangehrm-selenium-framework
-mvn clean test
+mvn clean test -Psmoke
+mvn allure:serve
 ```
+
+`mvn clean test` runs every test. Some of them need a local environment, see [Environments](#environments).
 
 ## Environments
 
@@ -125,6 +216,10 @@ lists the environment the tests ran in. A failed UI test has a screenshot, its U
 Screenshots are also saved to `target/screenshots/`.
 
 The report of the latest run of the full suite on `main` is online, see [Continuous Integration](#continuous-integration).
+
+![Overview of the Allure report of a run of the full suite](docs/images/allure-overview.png)
+
+![A test in the Allure report with its steps](docs/images/allure-test.png)
 
 ### Retries and failure types
 
@@ -380,6 +475,46 @@ writes a download under a temporary name first (`.crdownload` in Chrome and Edge
 counts as finished when the file exists and no temporary file is left. Chrome and Edge are set to save PDF files
 instead of opening them in their viewer.
 
+### Testing on the public demo
+
+The demo is shared by everyone and reset at any time, which shapes the tests that run on it:
+
+- Every record a test creates has a unique name (`Auto_<date>_<time>_<random>`), and the test looks for exactly
+  that record, never for "the first row" or a count of rows, since others add and delete data at the same time.
+- Admin's own data, including the password, is never changed; tests that need to change a user create their own
+  user and delete it afterwards.
+- Tests that need the mail catcher or the database are skipped on the demo with the reason in the report. The
+  nightly run on `staging` runs them.
+- Where the demo is configured differently from a fresh installation, such as the password policy, the
+  environment's properties file describes it.
+- The demo is slower and less predictable than a local environment, so a failure that looks like an environment
+  problem is retried once.
+
+## Defects Found
+
+Defects of OrangeHRM 5.9.1 that the tests ran into.
+
+**No current leave period on its last day.** On the last day of a leave period (31 December with the default period),
+`GET /api/v2/leave/leave-period` answers 500 and the log shows
+`LeavePeriodModel::__construct(): Argument #1 ($leavePeriod) must be of type LeavePeriod, null given`. The Holidays
+page then shows no date filter and "(NaN) Records Found". `LeavePeriodService::getCurrentLeavePeriodByDate` looks for
+the period with `startDate <= now <= endDate`, but `endDate` is midnight at the start of the last day, so the current
+time never fits during that day. The public demo answers 500 as well. Found by the run of the full suite on
+31 December 2026, in which every test that gives leave failed.
+
+**A validation message disappears right after the page loads.** Contact Details checks the stored email addresses
+half a second after it loads. If an address in the wrong format is typed in that time, its message shows and then
+disappears when that check ends. The form also ignores Save while a field is being checked, so a click in that time
+does not bring the message back. INFO-02 clicks Save again until the message is shown.
+
 ## Test Cases
 
 Manual test case specifications are documented in [docs/test-cases.md](docs/test-cases.md).
+
+## Roadmap
+
+- Cover more modules: Recruitment, Time and Performance.
+- Accessibility checks of the main pages with axe-core.
+- Check the API answers against a JSON schema.
+- Run the browsers in a cloud grid as well as in Docker.
+- Move to Allure Java 3 once its integrations for TestNG and REST Assured are stable.
