@@ -408,8 +408,10 @@ changes. Deleting the employee afterwards also deletes its attachments.
 | 2 | Repeat for each address: `not-an-email`, `user@example`, `user@@example.com`, `a b@example.com`, `@example.com` | Same message each time |
 | 3 | Reload the page | Work Email is still empty |
 
-The format is checked only when the form is saved. The page is reloaded before each address, so that a message
-left from the previous address is not mistaken for the result.
+The format is checked as the address is typed and when the form is saved. The page is reloaded before each address,
+so that a message left from the previous address is not mistaken for the result. Right after the page loads, it
+checks the stored addresses for about half a second: Save does nothing in that time, and the result of that check
+clears a message shown while typing. The test therefore clicks Save again until the message is shown.
 
 ## 8. Leave
 
