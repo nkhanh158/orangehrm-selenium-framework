@@ -79,7 +79,8 @@ Each layer only calls the layers below it:
 ```text
 .github/workflows/ci.yml        CI: smoke on every push, nightly full suite, Allure report to GitHub Pages
 docker/                         local OrangeHRM, MariaDB and Mailpit; Selenium Grid
-docs/                           manual test cases, architecture diagram, images
+docs/                           manual test cases, self-review, architecture diagram, images
+scripts/self-review.sh          static checks of the code, run by CI before the tests
 src/main/java/com/orangehrm/
   api/                          REST API clients
   base/                         BasePage, AuthenticatedPage
@@ -303,6 +304,18 @@ per browser, headless:
 | Every push and pull request to `main` | `smoke` | `demo` |
 | Every night at 02:00 (UTC+7) | `parallel`, every test | `staging`, started on the runner with Docker Compose, browsers on Selenium Grid |
 | By hand: **Actions > CI > Run workflow** | `smoke`, `regression` or `parallel` | `demo` or `staging` |
+
+Before any test, a job runs [scripts/self-review.sh](scripts/self-review.sh), static checks that take seconds: no
+`Thread.sleep`, no locators in test classes, no assertions in the framework, no URLs, hosts, credentials or absolute
+paths in Java, no build output, reports, logs or keys in Git. A breach fails the run with the file and line; the tests
+do not start. The script runs the same way locally, in Git Bash on Windows:
+
+```bash
+bash scripts/self-review.sh
+```
+
+The results of the whole review, including the runs that cannot be checked statically (the regression suite 5
+times in a row, each test on its own, parallel runs), are in [docs/self-review.md](docs/self-review.md).
 
 On the runner the `staging` environment has its database and mail catcher too, so the nightly run includes the tests
 that the demo skips. Each job keeps the Allure results, screenshots, Surefire reports and logs as an artifact for 14
