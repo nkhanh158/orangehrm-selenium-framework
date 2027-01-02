@@ -49,7 +49,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The static checks of the self-review checklist take seconds, so a breach fails the run before any browser starts.
+  self-review:
+    name: Self-review checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Run the checks
+        run: bash scripts/self-review.sh
+
   test:
+    needs: self-review
     name: ${{ github.event_name == 'schedule' && 'parallel' || inputs.suite || 'smoke' }} on ${{ github.event_name == 'schedule' && 'staging' || inputs.environment || 'demo' }} (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -100,12 +113,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Only runs of the full suite on main are published, so the report and its trend always show the whole suite.
+  # Only runs of the full suite on main are published, so the report and its trend always show the whole suite. No
+  # report is published when the tests did not run because the self-review checks failed.
   report:
     name: Publish Allure report
     needs: test
     if: >-
-      !cancelled() && github.ref == 'refs/heads/main'
+      !cancelled() && needs.test.result != 'skipped' && github.ref == 'refs/heads/main'
       && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite != 'smoke'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
