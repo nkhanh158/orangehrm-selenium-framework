@@ -1,6 +1,7 @@
 # OrangeHRM Selenium Framework
 
 [![CI](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/nkhanh158/orangehrm-selenium-framework/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nkhanh158/orangehrm-selenium-framework)](https://github.com/nkhanh158/orangehrm-selenium-framework/releases/latest)
 [![Allure Report](https://img.shields.io/badge/Allure-latest%20report-orange)](https://nkhanh158.github.io/orangehrm-selenium-framework/)
 
 Test automation framework for [OrangeHRM Open Source](https://opensource-demo.orangehrmlive.com), the HR system, built
